@@ -94,7 +94,7 @@ Malena salió a correr con su perro a mediodía, con el calor de Mérida, y su p
   - Los perros reales de la comunidad pueden aparecer junto a Milo, con permiso.
 - **IA y medios sintéticos (decidido 2026-12-04):**
   - Se pueden usar personas creadas con IA, con cara, en cualquier formato (también hablando a cámara) y en anuncios pagados.
-  - Aviso: activar siempre la etiqueta de IA de cada red (Instagram, Facebook, TikTok y la plataforma de anuncios). No se exige aviso extra en el video ni en el caption.
+  - Aviso: activar la etiqueta de IA donde la red tenga el botón (Instagram, Facebook, TikTok y anuncios de TikTok). En anuncios de Meta no hay botón: Meta pone sola la marca "Información de IA". No se exige aviso extra en el video ni en el caption.
   - **Nunca:** testimonios ni reseñas falsas; presentar a la persona IA como usuaria, tester, clienta, veterinaria o del equipo de DU·ON; parecidos a gente real o famosa, ni la cara de alguien sin su permiso; que la persona IA diga datos, logros o resultados de salud como si fueran reales.
   - No se clonan voces de personas reales. Milo no se genera en 3D.
 - **Accesibilidad:** texto alternativo en cada imagen y subtítulos siempre en video (mucha gente ve sin sonido).

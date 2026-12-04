@@ -43,7 +43,7 @@ Como `docs/contenido/02-por-que-nacio-duon-ootto.md`: tabla de escenas con voz e
 2. Tabla de escenas.
 3. Caption en español neutro, con máximo 5 hashtags (incluye #MiloDeDUON si sale Milo) y un solo llamado a la acción con el link del perfil de marca.
 4. Texto alternativo o descripción para accesibilidad.
-5. Si se usó IA, el recordatorio: activar la etiqueta de IA de cada red (Instagram, Facebook, TikTok y anuncios).
+5. Si se usó IA, el recordatorio: activar la etiqueta de IA donde la red tenga el botón (Instagram, Facebook, TikTok y anuncios de TikTok; en anuncios de Meta la pone Meta sola).
 6. **"Antes de publicar"**: checklist corto. Si el guion toca salud, calor o cansancio, agrega "que lo vea el veterinario".
 
 ## Revisión final (antes de mostrarlo)
