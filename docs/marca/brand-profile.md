@@ -1,5 +1,5 @@
 # Perfil de marca: DU·ON
-<!-- versión: 1.1 · actualizado: 2026-11-24 · revisar: cada trimestre o si cambia la app · tipo: app de consumo en validación -->
+<!-- versión: 1.2 · actualizado: 2026-12-04 · revisar: cada trimestre o si cambia la app · tipo: app de consumo en validación -->
 
 ## Identidad
 - **Qué es (una frase):** DU·ON es una app gratuita que te arma rutinas para caminar, trotar o correr con tu perro, pensadas para los dos: tu ritmo y el suyo.
@@ -92,7 +92,11 @@ Malena salió a correr con su perro a mediodía, con el calor de Mérida, y su p
   - **Personalidad:** feliz, curioso y con ganas de salir, pero también es quien "avisa" cuando hace calor o está cansado. Es la voz del perro dentro de la dupla.
   - **Estilo visual:** ilustración 2D plana con textura suave, tonos verdes y crema, como en el arte original. **Nunca 3D tipo Pixar.**
   - Los perros reales de la comunidad pueden aparecer junto a Milo, con permiso.
-- **IA y medios sintéticos (confirmado):** no se clonan voces ni se crean personas falsas. Si una imagen o un video lo hace la IA, se avisa en el post. Milo no se genera en 3D.
+- **IA y medios sintéticos (decidido 2026-12-04):**
+  - Se pueden usar personas creadas con IA, con cara, en cualquier formato (también hablando a cámara) y en anuncios pagados.
+  - Aviso: activar siempre la etiqueta de IA de cada red (Instagram, Facebook, TikTok y la plataforma de anuncios). No se exige aviso extra en el video ni en el caption.
+  - **Nunca:** testimonios ni reseñas falsas; presentar a la persona IA como usuaria, tester, clienta, veterinaria o del equipo de DU·ON; parecidos a gente real o famosa, ni la cara de alguien sin su permiso; que la persona IA diga datos, logros o resultados de salud como si fueran reales.
+  - No se clonan voces de personas reales. Milo no se genera en 3D.
 - **Accesibilidad:** texto alternativo en cada imagen y subtítulos siempre en video (mucha gente ve sin sonido).
 - **Identidad visual:** ver el kit de marca (logo, colores, tipografía); no se duplica aquí.
 

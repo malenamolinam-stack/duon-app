@@ -33,7 +33,7 @@ Como `docs/contenido/02-por-que-nacio-duon-ootto.md`: tabla de escenas con voz e
 ### C. Tomas para IA realista (Runway, Magnific, Kling, Veo)
 - Guion en español (tabla de escenas) y, para cada toma, **un prompt en inglés** listo para pegar: sujeto, acción, lugar, luz, cámara (plano, movimiento, lente), duración de 5–10 s, y "photorealistic, natural light, handheld feel".
 - **Mismo personaje en todas las tomas:** escribe una vez una "ficha" del perro y de la persona (raza o tipo, color, tamaño, ropa) y repítela igual en cada prompt.
-- **Personas:** la marca no crea personas falsas reconocibles. Muestra a la persona de espaldas, de lejos, o solo manos y pies, y nunca la imites de alguien real. Si Malena quiere caras, avísale que eso choca con su política de IA y deja que ella decida.
+- **Personas:** se pueden crear personas con IA, con cara, en cualquier formato (también hablando a cámara) y en anuncios. Nunca: testimonios o reseñas falsas, presentarla como usuaria, tester, clienta, veterinaria o del equipo, parecidos a gente real o famosa, ni que diga datos, logros o resultados de salud como reales. Si un guion pide algo de esto, avísale a Malena y propón otra toma. Regla completa en `docs/marca/brand-profile.md` (IA y medios sintéticos).
 - **Perros:** nunca sufriendo, jadeando de más ni en peligro. Si es de nariz chata, nada de esfuerzo fuerte en pantalla.
 - La pantalla del celular se agrega después en edición con capturas reales de la app. No dejes que la IA invente la app.
 
@@ -43,7 +43,7 @@ Como `docs/contenido/02-por-que-nacio-duon-ootto.md`: tabla de escenas con voz e
 2. Tabla de escenas.
 3. Caption en español neutro, con máximo 5 hashtags (incluye #MiloDeDUON si sale Milo) y un solo llamado a la acción con el link del perfil de marca.
 4. Texto alternativo o descripción para accesibilidad.
-5. Si se usó IA, la línea de aviso: **"Imágenes y video creados con IA."**, y activar la etiqueta de IA en Instagram y TikTok.
+5. Si se usó IA, el recordatorio: activar la etiqueta de IA de cada red (Instagram, Facebook, TikTok y anuncios).
 6. **"Antes de publicar"**: checklist corto. Si el guion toca salud, calor o cansancio, agrega "que lo vea el veterinario".
 
 ## Revisión final (antes de mostrarlo)
@@ -52,6 +52,7 @@ Como `docs/contenido/02-por-que-nacio-duon-ootto.md`: tabla de escenas con voz e
 - [ ] Sin palabras prohibidas ("dueño", "sin excusas", "quema calorías"…) ni promesas ("previene", "cura").
 - [ ] Sin culpa ni burla; el perro y la persona salen ganando los dos.
 - [ ] Milo, si sale, en 2D y nunca en 3D.
+- [ ] Si sale una persona IA: no es testimonio, no se presenta como usuaria ni del equipo, no se parece a nadie real y no da datos como reales.
 - [ ] Solo se muestra lo que la app de verdad hace hoy.
 - [ ] Pasa el texto por la skill `humanizer` para que no suene a IA.
 
