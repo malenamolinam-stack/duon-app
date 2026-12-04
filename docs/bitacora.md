@@ -2,6 +2,40 @@
 
 Una entrada por día, la más nueva arriba. Plan que seguimos: «Plan 3 — app actual (PWA + Supabase)».
 
+## 2026-12-04 (viernes)
+
+**Hecho hoy**
+- Repaso de todas las sesiones desde el 11 de noviembre para ver qué tareas se repiten.
+- Todas las ramas sueltas quedaron juntas en `main`: bitácora, marca, guiones, competencia, especialistas, comunidad, íconos y agente de crecimiento. Las 11 pruebas pasan.
+- Skills nuevas: `bitacora` (retomar y cerrar el día), `guion-duon` (reels: cómic, Ootto e IA realista), `correo-contacto` (correos y seguimientos) y `publicar-web` (duon.com.mx y prueba.duon.com.mx, probando en iPhone y Android).
+- Agente nuevo: `investigador-duon` (busca y entrega tablas con fuentes en `docs/investigacion/`).
+- Agente `duon-crecimiento` terminado: ya tiene el link de la app y el de la encuesta, con etiquetas para saber de qué red llega la gente.
+- Tabla de contactos nueva: `docs/contactos.md`.
+- Lista de decisiones pendientes nueva: `docs/decisiones-pendientes.md`.
+
+**Decidido hoy**
+- La skill de rondas de íconos se queda fuera.
+- El formulario de feedback es la encuesta: https://prueba.duon.com.mx/encuesta.html
+- La decisión sobre personas hechas con IA en los videos se platica aparte (tarjeta "Decidir política de personas hechas con IA").
+
+**Esperando respuesta** (sin confirmar si ya contestaron)
+- Canine Rehabilitation Institute · revisión veterinaria · 2026-11-18 · seguimiento ya vencido
+- ACVSMR · revisión veterinaria · 2026-11-18 · seguimiento ya vencido
+- 3 perfiles de Upwork · cotización · 2026-11-18 · seguimiento ya vencido
+- Páginas de Facebook de Mérida · permiso para publicar · 2026-11-18 · seguimiento ya vencido (era el 2026-11-23)
+- UADY · revisión de reglas · enero 2027
+
+**Pendiente**
+- Completar `docs/contactos.md`: quién contestó, nombres de los 3 perfiles de Upwork y a qué páginas de Facebook se les escribió.
+- Conectar el repo `duon-prueba` en la próxima sesión que toque la encuesta, para publicar sin subir archivos a mano.
+- Conseguir un Android para pruebas.
+- Probar la encuesta en Android.
+
+**Mañana**
+- Llenar `docs/contactos.md` y mandar los seguimientos que hagan falta (skill `correo-contacto`).
+- Tener la plática de personas hechas con IA.
+- Probar `guion-duon` con el primer guion de la serie "primer paso" (el chavo de los videojuegos y su perro).
+
 ## 2026-11-18 (miércoles)
 
 **Hecho hasta hoy**
