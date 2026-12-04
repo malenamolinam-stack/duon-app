@@ -16,6 +16,7 @@ La bitácora vive en `docs/bitacora.md`: una entrada por día, la más nueva arr
    - **Hoy toca**: la lista de **Mañana** de la última entrada, en orden.
    - **Esperando respuesta**: lo que está pendiente de otra persona (correos, vet, Upwork), con la fecha en que se mandó.
    - **Reuniones**: si hay.
+   - **Decisiones pendientes**: los títulos de `docs/decisiones-pendientes.md`, si hay alguna.
 4. Si algo de la lista lleva más de 5 días esperando respuesta, propón un seguimiento.
 5. No edites la bitácora al retomar.
 
