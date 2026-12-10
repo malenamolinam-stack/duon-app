@@ -1,6 +1,23 @@
 # Bitácora DU·ON
 
-Una entrada por día, la más nueva arriba. Plan que seguimos: «Plan 3 — app actual (PWA + Supabase)».
+Una entrada por día, la más nueva arriba. Plan que seguimos: app móvil con Flutter + Supabase (desde 2026-12-10; antes «Plan 3 — PWA + Supabase»).
+
+## 2026-12-10 (miércoles)
+
+**Hecho hoy**
+- Claude leyó el documento maestro de ChatGPT y lo comparó con GitHub: `docs/comparacion-chatgpt-2026-12-10.md`.
+
+**Decidido hoy**
+- La app móvil se hace con Flutter + Supabase, porque el GPS real con pantalla bloqueada es obligatorio. Desarrollo propio con ayuda de IA antes de contratar a Softrek/Eduardo.
+
+**Pendiente**
+- URGENTE: el Codespace se borra el 13 dic. Si ahí está DU·ON 0.5 (perfil, guía, registro, historial), subirla a una rama de GitHub. En GitHub no aparece.
+- Instalar Flutter y probar el GPS en un iPhone con la pantalla bloqueada.
+- Conseguir un Android prestado.
+- La entrada del 2026-12-04 está en la rama `claude/compassionate-newton-ulaw37` y no en `main`.
+
+**Mañana**
+- Rescatar el Codespace. Decidir qué entra en la beta (ver punto 3 de la comparación).
 
 ## 2026-11-18 (miércoles)
 
