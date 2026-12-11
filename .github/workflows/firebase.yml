@@ -1,4 +1,4 @@
-# Publishes the landing page (web/) at / and the app (index.html + src/) at /app/ on Firebase Hosting,
+# Publishes the landing page (web/) at / and the app (index.html + src/) at /app/ on Firebase Hosting.
 # Firestore rules (firestore.rules) are pasted by hand in the Firebase console: deploying them needs database rights the robot should not have.
 # GitHub logs in to Google with Workload Identity Federation: no key is stored anywhere.
 name: Publish website to Google
