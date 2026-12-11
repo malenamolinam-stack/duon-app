@@ -22,7 +22,7 @@ Una entrada por día, la más nueva arriba. Plan que seguimos: «Plan 3 — app 
 - Dominio: DNS en Squarespace YA CAMBIADO (2026-12-11). duon.com.mx → A 199.36.158.100 + TXT hosting-site; www → CNAME alpine-sentry-517314-d0.web.app (redirige a duon.com.mx). MX (correo Google Workspace), SPF y Brevo intactos: no tocarlos nunca.
 - Esperando que Firebase Hosting diga «Connected» y active el candado (hasta 24 h). Luego: probar duon.com.mx y duon.com.mx/app/ en iPhone y Android, borrar `.github/workflows/pages.yml` (apagar GitHub Pages) y hacer privado el repositorio.
 - Opcional: terminar la verificación del dominio en Authentication → Templates para que los correos salgan de @duon.com.mx.
-- NUEVO en la app: pantalla «Tu perfil y el de tu perro» (nombre, cómo te mueves, nombre/tamaño/edad del perro), se guarda en Firestore en `people/{uid}` y `people/{uid}/dogs/principal`. Mismos campos y valores que las tablas de Supabase. Probado en Chromium como iPhone y Android con Firebase falso; falta probarlo en los celulares de verdad.
+- NUEVO en la app: pantalla «Tu perfil y el de tu perro» (nombre, cómo te mueves, nombre/tamaño/edad del perro), se guarda en Firestore en `people/{uid}` y `people/{uid}/dogs/principal`. Mismos campos y valores que las tablas de Supabase. Probado en Chromium como iPhone y Android y en los celulares de verdad (iPhone y Android): guarda y se conserva al volver a entrar.
 - GitHub Pages apagado (se borró `pages.yml`): duon.com.mx ya apunta a Google.
 - Claude puede subir a `main` y correr tests sin preguntar (`.claude/settings.json`), elegido por Malena hoy.
 - La iMac tiene gcloud con sesión de hola@duon.com.mx y el proyecto elegido; se puede conectar a la sesión con Remote Control.
