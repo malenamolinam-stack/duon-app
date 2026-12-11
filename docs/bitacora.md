@@ -2,6 +2,27 @@
 
 Una entrada por día, la más nueva arriba. Plan que seguimos: «Plan 3 — app actual (PWA + Supabase)».
 
+## 2026-12-11 (viernes)
+
+**Hecho hoy**
+- Pruebas automáticas: GitHub corre `npm test` en cada cambio (`.github/workflows/tests.yml`). Hoy: 11 pruebas, 0 fallos.
+- Supabase avisó el 9 de diciembre que iba a pausar el proyecto `duon` por falta de uso (ya lo había pausado una vez en noviembre). Si se pausa, la encuesta deja de guardar respuestas. Se agregó `.github/workflows/supabase-despierto.yml`, que lo visita lunes, miércoles y viernes. Empieza a funcionar cuando esta rama se una a `main`.
+- Rutina automática «Rutina DU·ON de la mañana»: de lunes a viernes a las 7:45 (hora de Mérida) revisa los correos, deja borradores (nunca envía) y escribe aquí el resumen. Sábados y domingos no corre. Primera vez: lunes 14 de diciembre.
+- Gmail revisado del 18 de noviembre a hoy:
+  - Upwork: propuestas de Mina E., Maria C., Hari N. y Benjamin F. (veterinario en Australia, 11 años, USD 100 por hora). Maria C. volvió a escribir el 27 de noviembre preguntando si sigue en pie. Mina E. solo escribió «Hello» (19 de noviembre).
+  - Páginas de Facebook (6 correos desde hola@duon.com.mx: yucapeek, peraltala29, Club Manada Canina, La Gran Manada, Más Contentas, Hogar Colitas): ninguna contestó.
+  - Canine Rehabilitation Institute y ACVSMR: no hay respuestas en ninguna de las dos cuentas (tampoco se ve el correo enviado; quizá se mandó por formulario web).
+
+**Pendiente**
+- Tú: entrar a Upwork, comparar las 4 propuestas y contestarle a Maria C. (sí o no).
+- Tú: seguimiento por Messenger/WhatsApp a las 6 páginas de Facebook (tocaba el 23 de noviembre).
+- Tú: en la rutina automática, agregar el conector de Gmail (si no, no puede leer los correos).
+- Conseguir Android y probar la encuesta ahí.
+- Día 7: videos cortos.
+
+**Lunes**
+- Leer el primer resumen automático aquí arriba.
+
 ## 2026-11-18 (miércoles)
 
 **Hecho hasta hoy**
