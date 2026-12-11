@@ -9,6 +9,7 @@ export const strings = {
     error: 'No pudimos enviar el enlace. Inténtalo de nuevo.',
     signedIn: 'Entraste como',
     signOut: 'Salir',
+    confirmEmail: 'Para terminar de entrar, escribe el correo al que llegó el enlace.',
   },
   en: {
     title: 'Sign in to DU·ON',
@@ -20,6 +21,7 @@ export const strings = {
     error: 'We could not send the link. Please try again.',
     signedIn: 'Signed in as',
     signOut: 'Sign out',
+    confirmEmail: 'To finish signing in, enter the email address the link was sent to.',
   },
 };
 

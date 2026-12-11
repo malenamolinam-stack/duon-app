@@ -1,5 +1,6 @@
-import { supabase } from './client.js';
+import { firebase } from './client.js';
 import { createAuthService } from './auth-service.js';
 
-// The app's auth calls, bound to the real Supabase client.
-export const { sendSignInLink, onSignedIn, signOut, deleteMyData } = createAuthService(supabase);
+// The app's auth calls, bound to the real Firebase client.
+export const { sendSignInLink, finishSignIn, onAuthChange, signOut, deleteMyData } =
+  createAuthService(firebase);

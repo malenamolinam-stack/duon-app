@@ -1,4 +1,8 @@
-// Public client settings. The publishable key is designed to be public;
-// access is controlled by row-level security in the database, not by this key.
-export const SUPABASE_URL = 'https://isqnnbbttxgotlnqxnkr.supabase.co';
-export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_JlZB3PGGW-D2SVnLMhkGrQ_z1SmRL8f';
+// Public Firebase web settings. They are designed to be public;
+// access is controlled by the Firestore security rules (firestore.rules), not by these values.
+export const FIREBASE_CONFIG = {
+  apiKey: 'PEGAR_API_KEY',
+  authDomain: 'alpine-sentry-517314-d0.firebaseapp.com',
+  projectId: 'alpine-sentry-517314-d0',
+  appId: 'PEGAR_APP_ID',
+};

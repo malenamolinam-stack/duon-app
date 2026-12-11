@@ -1,6 +1,9 @@
 {
   "hosting": {
-    "public": "web",
+    "public": "dist",
     "ignore": ["**/.*", "CNAME"]
+  },
+  "firestore": {
+    "rules": "firestore.rules"
   }
 }

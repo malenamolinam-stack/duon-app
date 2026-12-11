@@ -1,6 +1,5 @@
 import { renderSignIn } from './screens/sign-in.js';
-import { onSignedIn, signOut } from './storage/auth.js';
-import { supabase } from './storage/client.js';
+import { finishSignIn, onAuthChange, signOut } from './storage/auth.js';
 import { currentStrings } from './i18n/strings.js';
 
 const app = document.getElementById('app');
@@ -16,25 +15,20 @@ function showSignedIn(user) {
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = t.signOut;
-  button.addEventListener('click', async () => {
-    await signOut();
-    renderSignIn(app);
-  });
+  // onAuthChange below shows the sign-in form again once this finishes.
+  button.addEventListener('click', () => signOut());
 
   app.append(text, button);
 }
 
 async function start() {
-  // Check for an existing session first, including one just created from the emailed link.
-  const { data } = await supabase.auth.getSession();
-  if (data.session?.user) {
-    showSignedIn(data.session.user);
-  } else {
-    renderSignIn(app);
-  }
+  // When opened from the emailed link, finish signing in, then drop the one-time code from the address bar.
+  const error = await finishSignIn(window.location.href, currentStrings().confirmEmail);
+  if (error) console.error('Sign-in from link failed:', error);
+  if (window.location.search) history.replaceState(null, '', window.location.pathname);
 
-  // Later changes, such as opening the link in this tab after the page is already open.
-  onSignedIn(showSignedIn);
+  // Fires once at start (signed in or not) and again on every change.
+  onAuthChange((user) => (user ? showSignedIn(user) : renderSignIn(app)));
 }
 
 start();
