@@ -18,15 +18,14 @@ Una entrada por día, la más nueva arriba. Plan que seguimos: «Plan 3 — app 
 - Probar el link nuevo en iPhone y Android.
 - HECHO: entrar y salir con el enlace funciona en iPhone (Safari) y Android (Chrome).
 - Confirmar que las reglas de Firestore están publicadas en la consola.
-- Encender la copia nocturna (`docs/respaldo-nocturno.md`).
 - Dominio: DNS en Squarespace YA CAMBIADO (2026-12-11). duon.com.mx → A 199.36.158.100 + TXT hosting-site; www → CNAME alpine-sentry-517314-d0.web.app (redirige a duon.com.mx). MX (correo Google Workspace), SPF y Brevo intactos: no tocarlos nunca.
-- Esperando que Firebase Hosting diga «Connected» y active el candado (hasta 24 h). Luego: probar duon.com.mx y duon.com.mx/app/ en iPhone y Android, borrar `.github/workflows/pages.yml` (apagar GitHub Pages) y hacer privado el repositorio.
+- Esperando que Firebase Hosting diga «Connected» y active el candado (hasta 24 h). A las 18:30 UTC: duon.com.mx ya verificado y con el tráfico en Google, certificado «validating»; www con el error viejo de GitHub, falta que Firebase vuelva a revisar. Luego: probar duon.com.mx y duon.com.mx/app/ en iPhone y Android, borrar `.github/workflows/pages.yml` (apagar GitHub Pages) y hacer privado el repositorio.
 - Opcional: terminar la verificación del dominio en Authentication → Templates para que los correos salgan de @duon.com.mx.
 - NUEVO en la app: pantalla «Tu perfil y el de tu perro» (nombre, cómo te mueves, nombre/tamaño/edad del perro), se guarda en Firestore en `people/{uid}` y `people/{uid}/dogs/principal`. Mismos campos y valores que las tablas de Supabase. Probado en Chromium como iPhone y Android y en los celulares de verdad (iPhone y Android): guarda y se conserva al volver a entrar.
 - GitHub Pages apagado (se borró `pages.yml`): duon.com.mx ya apunta a Google.
 - Claude puede subir a `main` y correr tests sin preguntar (`.claude/settings.json`), elegido por Malena hoy.
 - DISEÑO publicado: la app ya tiene la cara de DU·ON del prototipo V17 (logo, verdes y crema, campos redondeados, botón naranja). El texto del botón naranja es verde oscuro y no blanco: blanco sobre ese naranja casi no se lee (contraste 2.6). Si Malena prefiere blanco, se puede oscurecer el naranja del botón a #b85a1c. Pendiente: probarlo en iPhone y Android.
-- COPIA NOCTURNA lista pero DORMIDA: cada noche a las 3:17 copia Firestore → Supabase (`backup_people`, `backup_dogs`, ya creadas). Para encenderla: seguir `docs/respaldo-nocturno.md` (4 comandos en Cloud Shell + 1 llave en GitHub, 10 min).
+- COPIA NOCTURNA ENCENDIDA y probada (2026-12-11): cada noche a las 3:17 copia Firestore → Supabase (`backup_people`, `backup_dogs`). Primera copia: 1 persona y 1 perro, coinciden con lo guardado en la app. Robot `firestore-backup` solo lectura; llave `SUPABASE_SECRET_KEY` en los secretos de GitHub.
 - La iMac tiene gcloud con sesión de hola@duon.com.mx y el proyecto elegido; se puede conectar a la sesión con Remote Control.
 - Aviso de privacidad (lo pide la ley en México antes de abrir la app al público).
 - Poner presupuesto con alerta en Google Cloud si no está.
