@@ -16,7 +16,7 @@ Una entrada por día, la más nueva arriba. Plan que seguimos: «Plan 3 — app 
 
 **Pendiente / siguiente**
 - Probar el link nuevo en iPhone y Android.
-- Probar entrar y salir con el enlace en iPhone y Android.
+- HECHO: entrar y salir con el enlace funciona en iPhone (Safari) y Android (Chrome).
 - Confirmar que las reglas de Firestore están publicadas en la consola.
 - Copia nocturna Firestore → Supabase (cuando la app empiece a guardar datos).
 - Mover duon.com.mx a Firebase Hosting (y terminar la verificación del dominio para los correos). Después, repositorio privado.
