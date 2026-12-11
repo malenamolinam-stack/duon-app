@@ -2,6 +2,20 @@
 
 Una entrada por día, la más nueva arriba. Plan que seguimos: «Plan 3 — app actual (PWA + Supabase)».
 
+## 2026-12-11 (viernes)
+
+**Migración a Google Cloud (camino B: mover todo, Supabase queda de respaldo)**
+- Proyecto de Google: `alpine-sentry-517314-d0` (número 1035932660006), facturación 0151AE-054E62-0CF0DA.
+- GitHub ya se conecta a Google sin llave guardada (Workload Identity Federation, solo para este repositorio).
+- Etapa 1 HECHA: la landing (`web/`) se publica sola en Firebase Hosting en cada cambio a `main`. Link: https://alpine-sentry-517314-d0.web.app — falta probarlo en iPhone y Android.
+- duon.com.mx sigue en GitHub Pages. No hacer privado el repositorio hasta mover el dominio (si no, la web se cae).
+
+**Pendiente / siguiente**
+- Probar el link nuevo en iPhone y Android.
+- Etapa 2: base de datos a Cloud SQL + copia nocturna a Supabase.
+- Etapa 3: login a Firebase Auth. Etapa 4: cambio final (preguntar antes). Etapa 5: dominio y repositorio privado.
+- Poner presupuesto con alerta en Google Cloud si no está.
+
 ## 2026-11-18 (miércoles)
 
 **Hecho hasta hoy**
