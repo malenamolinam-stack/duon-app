@@ -1,10 +1,11 @@
 import { renderSignIn } from './screens/sign-in.js';
+import { renderProfile } from './screens/profile.js';
 import { finishSignIn, onAuthChange, signOut } from './storage/auth.js';
 import { currentStrings } from './i18n/strings.js';
 
 const app = document.getElementById('app');
 
-// Shows a short "you are signed in" screen with a sign-out button.
+// Shows who is signed in, a sign-out button and the profile form.
 function showSignedIn(user) {
   const t = currentStrings();
   app.replaceChildren();
@@ -18,7 +19,9 @@ function showSignedIn(user) {
   // onAuthChange below shows the sign-in form again once this finishes.
   button.addEventListener('click', () => signOut());
 
-  app.append(text, button);
+  const profile = document.createElement('section');
+  app.append(text, button, profile);
+  renderProfile(profile, user.uid);
 }
 
 async function start() {

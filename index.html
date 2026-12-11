@@ -4,6 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>DU·ON</title>
+    <style>
+      /* Minimal layout until the real design: one field per line. 16px stops iPhone zooming into fields. */
+      body { font-family: system-ui, sans-serif; margin: 1rem; max-width: 32rem; }
+      form label { display: block; margin-top: 1rem; }
+      form input, form select, button { display: block; font-size: 16px; padding: 0.5rem; margin-top: 0.25rem; }
+      form input, form select { width: 100%; box-sizing: border-box; }
+      [aria-invalid="true"] { outline: 2px solid #c62828; }
+    </style>
   </head>
   <body>
     <main id="app"></main>

@@ -1,5 +1,7 @@
 # Magic-link email, Spanish version
 
+> Only for Supabase, which is now the backup. Since 2026-12-11 sign-in runs on Firebase: its email is set in Firebase → Authentication → Templates (language: Spanish, sender name: DU·ON).
+
 Paste these into **Supabase dashboard → Authentication → Email Templates → Magic Link**.
 
 Keep `{{ .ConfirmationURL }}` exactly as written. It is the sign-in link.

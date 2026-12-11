@@ -1,7 +1,7 @@
 // In-memory stand-in for the Firebase adapter in src/storage/client.js.
 // It records each call so tests can assert what the app asked for.
-export function createFakeFirebase({ failWith = {}, signInLink = false } = {}) {
-  const calls = { sendSignInLink: [], signInWithLink: [], signOut: 0, deleteMyData: 0 };
+export function createFakeFirebase({ failWith = {}, signInLink = false, profile = null } = {}) {
+  const calls = { sendSignInLink: [], signInWithLink: [], signOut: 0, deleteMyData: 0, saveProfile: [] };
   const listeners = [];
   const maybeFail = (name) => { if (failWith[name]) throw failWith[name]; };
   return {
@@ -24,6 +24,13 @@ export function createFakeFirebase({ failWith = {}, signInLink = false } = {}) {
     },
     async signOut() {
       calls.signOut += 1;
+    },
+    async getProfile(uid) {
+      return profile && profile.uid === uid ? profile.data : null;
+    },
+    async saveProfile(uid, person, dog) {
+      calls.saveProfile.push({ uid, person, dog });
+      maybeFail('saveProfile');
     },
     async deleteMyData() {
       calls.deleteMyData += 1;
