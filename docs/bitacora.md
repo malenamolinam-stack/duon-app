@@ -9,11 +9,18 @@ Una entrada por día, la más nueva arriba. Plan que seguimos: «Plan 3 — app 
 - GitHub ya se conecta a Google sin llave guardada (Workload Identity Federation, solo para este repositorio).
 - Etapa 1 HECHA: la landing (`web/`) se publica sola en Firebase Hosting en cada cambio a `main`. Link: https://alpine-sentry-517314-d0.web.app — falta probarlo en iPhone y Android.
 - duon.com.mx sigue en GitHub Pages. No hacer privado el repositorio hasta mover el dominio (si no, la web se cae).
+- Etapa 2 (login) PUBLICADA: la app está en https://alpine-sentry-517314-d0.web.app/app/ con login por enlace al correo de Firebase. El correo ya llega en español y firmado por «DU·ON».
+- Base de datos: Firestore (no Cloud SQL: sin servidor y gratis con el uso actual). Reglas en `firestore.rules` (cada persona solo ve `people/{uid}/**`); se pegan a mano en la consola, el robot de GitHub no tiene permiso sobre la base.
+- La encuesta (`survey_responses` + Brevo) se queda en Supabase.
+- El proyecto está en plan Blaze (prueba gratis de 89 días): poner presupuesto con alerta.
 
 **Pendiente / siguiente**
 - Probar el link nuevo en iPhone y Android.
-- Etapa 2: base de datos a Cloud SQL + copia nocturna a Supabase.
-- Etapa 3: login a Firebase Auth. Etapa 4: cambio final (preguntar antes). Etapa 5: dominio y repositorio privado.
+- Probar entrar y salir con el enlace en iPhone y Android.
+- Confirmar que las reglas de Firestore están publicadas en la consola.
+- Copia nocturna Firestore → Supabase (cuando la app empiece a guardar datos).
+- Mover duon.com.mx a Firebase Hosting (y terminar la verificación del dominio para los correos). Después, repositorio privado.
+- Aviso de privacidad (lo pide la ley en México antes de abrir la app al público).
 - Poner presupuesto con alerta en Google Cloud si no está.
 
 ## 2026-11-18 (miércoles)
