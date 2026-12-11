@@ -5,16 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="format-detection" content="email=no, telephone=no">
     <title>DU·ON</title>
-    <style>
-      /* Minimal layout until the real design: one field per line. 16px stops iPhone zooming into fields. */
-      body { font-family: system-ui, sans-serif; margin: 1rem; max-width: 32rem; }
-      form label { display: block; margin-top: 1rem; }
-      form input, form select, button { display: block; font-size: 16px; padding: 0.5rem; margin-top: 0.25rem; }
-      form input, form select { width: 100%; box-sizing: border-box; }
-      [aria-invalid="true"] { outline: 2px solid #c62828; }
-    </style>
+    <meta name="theme-color" content="#edf3ed">
+    <link rel="stylesheet" href="./src/app.css">
   </head>
   <body>
+    <header class="top"><span class="logo" aria-label="DU·ON">DU<span class="dot">·</span>ON</span></header>
     <main id="app"></main>
     <script type="module" src="./src/app.js"></script>
   </body>

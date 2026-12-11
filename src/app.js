@@ -10,17 +10,22 @@ function showSignedIn(user) {
   const t = currentStrings();
   app.replaceChildren();
 
+  const bar = document.createElement('div');
+  bar.className = 'signed-in';
   const text = document.createElement('p');
+  text.className = 'muted';
   text.textContent = `${t.signedIn} ${user.email}`;
 
   const button = document.createElement('button');
   button.type = 'button';
+  button.className = 'secondary';
   button.textContent = t.signOut;
   // onAuthChange below shows the sign-in form again once this finishes.
   button.addEventListener('click', () => signOut());
 
   const profile = document.createElement('section');
-  app.append(text, button, profile);
+  bar.append(text, button);
+  app.append(bar, profile);
   renderProfile(profile, user.uid);
 }
 

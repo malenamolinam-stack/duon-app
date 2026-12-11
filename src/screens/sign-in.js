@@ -6,7 +6,7 @@ export function renderSignIn(container) {
   const t = currentStrings();
   container.innerHTML = `
     <h1>${t.title}</h1>
-    <p>${t.intro}</p>
+    <p class="muted">${t.intro}</p>
     <form id="sign-in-form" novalidate>
       <label for="email">${t.emailLabel}</label>
       <input id="email" type="email" autocomplete="email" required>

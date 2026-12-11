@@ -1,0 +1,137 @@
+/* DU·ON look, taken from the V17 prototype (reference/DUON_Pruebas_V17.html). */
+:root {
+  --green: #426f51;
+  --ink: #263b2d;
+  --mute: #5f7465;
+  --cream: #f8f7f1;
+  --bg: #edf3ed;
+  --mint: #eaf1e9;
+  --line: #bfcfbe;
+  --orange: #e78949;
+  --error: #b3261e;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  max-width: 34rem;
+  margin: 0 auto;
+}
+
+.logo {
+  color: var(--green);
+  font-weight: 900;
+  font-size: 1.6rem;
+  letter-spacing: -0.04em;
+}
+.logo .dot { color: var(--orange); }
+
+main {
+  max-width: 34rem;
+  margin: 0 auto 2rem;
+  padding: 1.5rem 1.25rem 2rem;
+  background: #fff;
+  border-radius: 24px;
+}
+@media (max-width: 36rem) {
+  main { border-radius: 24px 24px 0 0; margin-bottom: 0; min-height: calc(100vh - 4.5rem); }
+}
+
+h1, h2 {
+  margin: 0 0 0.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+h1 { font-size: 2rem; }
+h2 { font-size: 1.5rem; margin-top: 1.5rem; }
+
+p { margin: 0 0 1rem; }
+.muted { color: var(--mute); font-size: 0.95rem; }
+
+label {
+  display: block;
+  margin: 1.1rem 0 0.35rem;
+  font-weight: 650;
+}
+
+input, select {
+  display: block;
+  width: 100%;
+  font: inherit;
+  font-size: 16px; /* 16px or more stops iPhone zooming into the field */
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 12px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+select {
+  background-image: linear-gradient(45deg, transparent 50%, var(--green) 50%), linear-gradient(135deg, var(--green) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 50%, calc(100% - 12px) 50%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 2.25rem;
+}
+
+button {
+  font: inherit;
+  font-size: 16px;
+  font-weight: 750;
+  border-radius: 14px;
+  padding: 14px 16px;
+  border: 0;
+  cursor: pointer;
+}
+form button[type="submit"] {
+  display: block;
+  width: 100%;
+  margin-top: 1.5rem;
+  background: var(--orange);
+  /* Dark text, not the prototype's white: white on this orange is 2.6:1, too faint to read in sunlight; ink is 4.6:1. */
+  color: var(--ink);
+}
+button.secondary {
+  background: var(--mint);
+  color: var(--green);
+  padding: 9px 14px;
+  font-size: 15px;
+}
+button:disabled { opacity: 0.6; cursor: default; }
+
+:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+[aria-invalid="true"] { border-color: var(--error); outline: 2px solid var(--error); outline-offset: 0; }
+
+[role="status"]:not(:empty) {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--mint);
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.signed-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--mint);
+}
+.signed-in p { margin: 0; overflow-wrap: anywhere; }
