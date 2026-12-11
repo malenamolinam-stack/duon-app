@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: google-github-actions/auth@v2
         with:
-          # NUMERO_DE_PROYECTO: filled in once the Cloud Shell setup prints it.
-          workload_identity_provider: projects/NUMERO_DE_PROYECTO/locations/global/workloadIdentityPools/github/providers/github
+          # 1035932660006: filled in once the Cloud Shell setup prints it.
+          workload_identity_provider: projects/1035932660006/locations/global/workloadIdentityPools/github/providers/github
           service_account: github-deploy@alpine-sentry-517314-d0.iam.gserviceaccount.com
       - run: npx --yes firebase-tools@14 deploy --only hosting --non-interactive
