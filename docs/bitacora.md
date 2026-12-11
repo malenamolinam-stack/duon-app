@@ -19,7 +19,10 @@ Una entrada por día, la más nueva arriba. Plan que seguimos: «Plan 3 — app 
 - HECHO: entrar y salir con el enlace funciona en iPhone (Safari) y Android (Chrome).
 - Confirmar que las reglas de Firestore están publicadas en la consola.
 - Copia nocturna Firestore → Supabase (cuando la app empiece a guardar datos).
-- Mover duon.com.mx a Firebase Hosting (y terminar la verificación del dominio para los correos). Después, repositorio privado.
+- Dominio: DNS en Squarespace YA CAMBIADO (2026-12-11). duon.com.mx → A 199.36.158.100 + TXT hosting-site; www → CNAME alpine-sentry-517314-d0.web.app (redirige a duon.com.mx). MX (correo Google Workspace), SPF y Brevo intactos: no tocarlos nunca.
+- Esperando que Firebase Hosting diga «Connected» y active el candado (hasta 24 h). Luego: probar duon.com.mx y duon.com.mx/app/ en iPhone y Android, borrar `.github/workflows/pages.yml` (apagar GitHub Pages) y hacer privado el repositorio.
+- Opcional: terminar la verificación del dominio en Authentication → Templates para que los correos salgan de @duon.com.mx.
+- La iMac tiene gcloud con sesión de hola@duon.com.mx y el proyecto elegido; se puede conectar a la sesión con Remote Control.
 - Aviso de privacidad (lo pide la ley en México antes de abrir la app al público).
 - Poner presupuesto con alerta en Google Cloud si no está.
 
