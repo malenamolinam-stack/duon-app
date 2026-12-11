@@ -1,0 +1,23 @@
+# Publishes the landing page in web/ to Firebase Hosting (Google Cloud).
+# GitHub logs in to Google with Workload Identity Federation: no key is stored anywhere.
+name: Publish website to Google
+on:
+  push:
+    branches: [main]
+    paths: [web/**, firebase.json, .github/workflows/firebase.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency: firebase
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          # NUMERO_DE_PROYECTO: filled in once the Cloud Shell setup prints it.
+          workload_identity_provider: projects/NUMERO_DE_PROYECTO/locations/global/workloadIdentityPools/github/providers/github
+          service_account: github-deploy@alpine-sentry-517314-d0.iam.gserviceaccount.com
+      - run: npx --yes firebase-tools@14 deploy --only hosting --non-interactive
