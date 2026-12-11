@@ -1,11 +1,11 @@
 # Publishes the landing page (web/) at / and the app (index.html + src/) at /app/ on Firebase Hosting,
-# plus the Firestore security rules.
+# Firestore rules (firestore.rules) are pasted by hand in the Firebase console: deploying them needs database rights the robot should not have.
 # GitHub logs in to Google with Workload Identity Federation: no key is stored anywhere.
 name: Publish website to Google
 on:
   push:
     branches: [main]
-    paths: [web/**, index.html, src/**, firebase.json, firestore.rules, .github/workflows/firebase.yml]
+    paths: [web/**, index.html, src/**, firebase.json, .github/workflows/firebase.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,4 +25,4 @@ jobs:
           mkdir -p dist/app
           cp -r web/. dist/
           cp -r index.html src dist/app/
-      - run: npx --yes firebase-tools@14 deploy --only hosting,firestore:rules --non-interactive
+      - run: npx --yes firebase-tools@14 deploy --only hosting --non-interactive
