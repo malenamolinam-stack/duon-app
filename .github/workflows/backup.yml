@@ -1,0 +1,44 @@
+# Nightly copy of the app's Firestore data (people and dogs) into Supabase, as a backup.
+# Sleeps (passes without doing anything) until the SUPABASE_SECRET_KEY secret exists.
+# Google access: the firestore-backup service account, read-only on Firestore, via Workload Identity Federation.
+name: Nightly backup to Supabase
+on:
+  schedule:
+    - cron: '17 9 * * *' # 03:17 in Mérida (UTC-6)
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency: backup
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - id: ready
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          if [ -z "$SUPABASE_SECRET_KEY" ]; then
+            echo "Backup not set up yet: add the SUPABASE_SECRET_KEY secret (see docs/respaldo-nocturno.md)."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/checkout@v4
+      - if: steps.ready.outputs.ok == 'true'
+        id: google
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/1035932660006/locations/global/workloadIdentityPools/github/providers/github
+          service_account: firestore-backup@alpine-sentry-517314-d0.iam.gserviceaccount.com
+          token_format: access_token
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - if: steps.ready.outputs.ok == 'true'
+        env:
+          GOOGLE_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: node scripts/backup-firestore-to-supabase.js
