@@ -33,7 +33,7 @@ Esto reemplaza lo que decía la sección 8.4 («Supabase permanecerá como prime
 | Cuenta de facturación | 0151AE-054E62-0CF0DA, **conectada** |
 | Plan de Firebase | Blaze, con prueba gratis de 89 días |
 | Crédito | $5,895.19, vence cerca del 11 mar 2027 (moneda por confirmar) |
-| Alerta de presupuesto | Pendiente: hay que encender la «Cloud Billing Budget API» y crearla (11 dic) |
+| Alerta de presupuesto | «DU·ON | Alertas de prueba»: 1,800 MXN al mes, avisos al 50, 90 y 100 % del gasto real (sin descontar créditos), toda la cuenta de facturación (14 dic) |
 
 La sección 8.1 decía «no se había activado la facturación de pago». Eso ya cambió: hay cuenta
 de facturación conectada. Una alerta de presupuesto **solo avisa por correo, no detiene el gasto**.
