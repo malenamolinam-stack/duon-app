@@ -2,6 +2,14 @@
 
 Una entrada por día, la más nueva arriba. Plan que seguimos: «Plan 3 — app actual (PWA + Supabase)».
 
+## 2026-12-14 (domingo)
+
+**Hecho**
+- Google Analytics: duon.com.mx ya tenía el código `G-RX15WSYEBZ` (la propiedad nueva). A prueba.duon.com.mx se le cambió `G-BFNX95YXW3` por `G-RX15WSYEBZ` para ver las dos páginas juntas. Publicado y revisado en vivo.
+
+**Pendiente**
+- Comprobar en Analytics → Reports → Realtime que llegan visitas de las dos páginas (iPhone ahora, Android cuando haya uno).
+
 ## 2026-12-11 (viernes)
 
 **Migración a Google Cloud (camino B: mover todo, Supabase queda de respaldo)**
