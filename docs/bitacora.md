@@ -2,6 +2,28 @@
 
 Una entrada por día, la más nueva arriba. Plan que seguimos: «Plan 3 — app actual (PWA + Supabase)».
 
+## 2026-12-16 (miércoles)
+
+**Hecho hoy**
+- Revisamos dos concursos para buscar apoyo para DU·ON. Los dos abren en **enero 2027**:
+  - **Aurora Tech Award** (https://www.auroratechaward.com/): solo para mujeres fundadoras de tecnología en mercados emergentes (México cuenta). El dinero se da **sin pedir parte de la empresa**: en 2026 fueron US$100K entre 3 ganadoras. Incluye mentoría, contacto con inversionistas y difusión. **Prioridad 1.**
+  - **The Pitch by Deel** (https://www.deel.com/the-pitch-by-deel/): concurso abierto a todos. Hay final regional en **CDMX** con premio de US$50K, y US$1M en la final global. Ese dinero es inversión SAFE (a cambio se da parte de DU·ON). Aplicar toma unos 3 minutos y **todas las que aplican reciben créditos y descuentos** (OpenAI, Google Workspace, Notion, Stripe, AWS…), aunque no queden seleccionadas. **Prioridad 2.**
+
+**Pendiente**
+- Suscribirse al boletín de Aurora para que avisen cuando abra la convocatoria, y descargar su «Pitch Pack» (guía para la presentación).
+- Cuando salgan las reglas de 2027, revisar los requisitos de los dos. En convocatorias viejas de Aurora pedían: empresa de menos de 5 años, producto funcionando y, en alguna, 6 meses operando y fundadora de 18 a 35 años. En Deel: revisar si piden empresa registrada.
+
+**Lista para tener lista antes de enero**
+- [ ] La app funcionando en iPhone y en Android (conseguir el Android).
+- [ ] Primeras respuestas de la encuesta (meta: 50) para mostrar interés real.
+- [ ] Avance de la revisión del veterinario (UADY / Upwork / CRI / ACVSMR).
+- [ ] Pitch de 2 minutos: problema, solución («un ritmo, una dupla»), quién lo usa, números de la encuesta, qué harías con el dinero.
+- [ ] Video corto de la app (sirve también para el Día 7).
+- [ ] Datos básicos a la mano: fecha de inicio del proyecto, enlaces (duon.com.mx, prototipo, encuesta), redes.
+
+**Enero 2027**
+- Aplicar primero a Aurora y después a Deel. Al aplicar a Deel, reclamar los créditos.
+
 ## 2026-12-11 (viernes)
 
 **Migración a Google Cloud (camino B: mover todo, Supabase queda de respaldo)**
