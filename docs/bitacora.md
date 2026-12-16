@@ -2,6 +2,22 @@
 
 Una entrada por día, la más nueva arriba. Plan que seguimos: «Plan 3 — app actual (PWA + Supabase)».
 
+## 2026-12-16 (miércoles)
+
+**Hecho hoy**
+- Análisis financiero del pitch: ronda pre-seed propuesta de USD 75k (≈ MXN 1.48 M), SAFE post-money con tope de USD 1 M, 18 meses de operación. Ingreso neto por usuario que paga ≈ USD 47 al año (después de IVA y comisión de tiendas).
+- Pitch nuevo en Google Drive: «DU·ON Investor Pitch · Pre-seed · v2 (investor-ready)», 17 láminas. El original quedó igual.
+- Respuestas en inglés preparadas para el formulario de Misneach (Boston).
+
+**Pendiente**
+- Constituir DU·ON (S.A.P.I.) y firmar la cesión de propiedad intelectual de Magic Hammer Studio a DU·ON.
+- Poner en el pitch un número real de la encuesta o de la lista de espera.
+- Recotizar con Softrek solo la Fase 1.
+- Preguntar a Misneach si invierten fuera de EE. UU. y en apps de consumo.
+
+**Mañana**
+- Revisar el pitch v2, exportarlo a PDF y llenar el formulario de Misneach (capital comprometido: 0).
+
 ## 2026-12-11 (viernes)
 
 **Migración a Google Cloud (camino B: mover todo, Supabase queda de respaldo)**
