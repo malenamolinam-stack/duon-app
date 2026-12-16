@@ -17,7 +17,7 @@ Una entrada por día, la más nueva arriba. Plan que seguimos: «Plan 3 — app 
 - [ ] La app funcionando en iPhone y en Android (conseguir el Android).
 - [ ] Primeras respuestas de la encuesta (meta: 50) para mostrar interés real.
 - [ ] Avance de la revisión del veterinario (UADY / Upwork / CRI / ACVSMR).
-- [ ] Pitch de 2 minutos: problema, solución («un ritmo, una dupla»), quién lo usa, números de la encuesta, qué harías con el dinero.
+- [ ] Pitch de 2 minutos: borrador en `docs/pitch-2-minutos.md` (español e inglés). Falta llenar los datos entre corchetes.
 - [ ] Video corto de la app (sirve también para el Día 7).
 - [ ] Datos básicos a la mano: fecha de inicio del proyecto, enlaces (duon.com.mx, prototipo, encuesta), redes.
 
