@@ -15,13 +15,38 @@ export function metersBetween(a, b) {
 export function summarize(points, gapMs = 60000) {
   let meters = 0;
   let longestGapMs = 0;
+  let longestGapAt = null; // hora del último punto antes del hueco más largo
   let gapCount = 0;
   for (let i = 1; i < points.length; i++) {
     meters += metersBetween(points[i - 1], points[i]);
     const gap = points[i].t - points[i - 1].t;
-    if (gap > longestGapMs) longestGapMs = gap;
+    if (gap > longestGapMs) {
+      longestGapMs = gap;
+      longestGapAt = points[i - 1].t;
+    }
     if (gap > gapMs) gapCount++;
   }
   const durationMs = points.length > 1 ? points[points.length - 1].t - points[0].t : 0;
-  return { points: points.length, meters, durationMs, longestGapMs, gapCount };
+  return { points: points.length, meters, durationMs, longestGapMs, longestGapAt, gapCount };
+}
+
+// El recorrido se guarda en el teléfono como una línea JSON por evento:
+// {"start":t} al tocar Empezar, {"lat","lon","t"} por punto y {"end":t} al tocar Terminar.
+export function parseLog(text) {
+  let startedAt = null;
+  let endedAt = null;
+  const points = [];
+  for (const line of text.split('\n')) {
+    if (!line) continue;
+    let o;
+    try {
+      o = JSON.parse(line);
+    } catch {
+      continue; // una línea a medias si el teléfono se apagó mientras escribía
+    }
+    if (o.start) startedAt = o.start;
+    else if (o.end) endedAt = o.end;
+    else points.push(o);
+  }
+  return { startedAt, endedAt, points };
 }

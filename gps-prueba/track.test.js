@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { metersBetween, summarize } from './track.js';
+import { metersBetween, parseLog, summarize } from './track.js';
 
 test('0.001° de latitud son unos 111 metros', () => {
   const m = metersBetween({ lat: 21, lon: -89.6 }, { lat: 21.001, lon: -89.6 });
@@ -14,9 +14,20 @@ test('cuenta distancia, duración y huecos de más de un minuto', () => {
   assert.ok(Math.abs(s.meters - 333.6) < 2, s.meters);
   assert.equal(s.durationMs, 110000);
   assert.equal(s.longestGapMs, 90000);
+  assert.equal(s.longestGapAt, 10000);
   assert.equal(s.gapCount, 1);
 });
 
 test('sin puntos suficientes no truena', () => {
-  assert.deepEqual(summarize([]), { points: 0, meters: 0, durationMs: 0, longestGapMs: 0, gapCount: 0 });
+  assert.deepEqual(summarize([]), { points: 0, meters: 0, durationMs: 0, longestGapMs: 0, longestGapAt: null, gapCount: 0 });
+});
+
+test('lee el recorrido guardado aunque la última línea quedó a medias', () => {
+  const text = '{"start":1}\n{"lat":21,"lon":-89.6,"t":2}\n{"lat":21.001,"lon":-89.6,"t":3}\n{"lat":21.0';
+  assert.deepEqual(parseLog(text), {
+    startedAt: 1,
+    endedAt: null,
+    points: [{ lat: 21, lon: -89.6, t: 2 }, { lat: 21.001, lon: -89.6, t: 3 }],
+  });
+  assert.equal(parseLog('{"start":1}\n{"end":9}\n').endedAt, 9);
 });

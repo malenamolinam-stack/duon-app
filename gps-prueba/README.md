@@ -2,7 +2,7 @@
 
 App mínima para una sola pregunta: **¿el iPhone sigue grabando el recorrido con la pantalla bloqueada?**
 
-No es la app de DU·ON. No guarda nada en Supabase ni pide cuenta. Los puntos viven en la memoria del teléfono y se pierden al cerrar la app.
+No es la app de DU·ON. No guarda nada en Supabase ni pide cuenta. Los puntos se guardan en un archivo del teléfono (`recorrido.txt`), así que no se pierden si la app o el teléfono se reinician. Si la grabación se corta antes de tocar **Terminar**, la app lo dice y cuenta como **Falla**.
 
 Decisión del 2026-12-10: la prueba se hace primero con Expo. Si falla, se repite con Flutter antes de construir cualquier otra pantalla.
 
