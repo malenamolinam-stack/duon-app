@@ -24,7 +24,7 @@ export default function SignIn({ sendSignInLink }) {
   }
 
   return (
-    <ScrollView contentContainerStyle={s.screen} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={s.screen} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
       <Text style={s.logo}>DU·ON</Text>
       <Text style={s.h1}>Entra a DU·ON</Text>
       <Text style={s.muted}>Escribe tu correo y te enviaremos un enlace para entrar. No necesitas contraseña.</Text>

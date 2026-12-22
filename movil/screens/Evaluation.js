@@ -31,7 +31,7 @@ export default function Evaluation({ dogName, saved, save, onSaved }) {
   }
 
   return (
-    <ScrollView contentContainerStyle={s.screen} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={s.screen} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
       <Text style={s.logo}>DU·ON</Text>
       <Text style={s.h1}>Conozcamos a {dogName || 'tu perro'}</Text>
       <Text style={s.muted}>No hay respuestas buenas o malas. Esto no es un consejo veterinario.</Text>

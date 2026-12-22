@@ -41,7 +41,7 @@ export default function Profile({ saved, saveProfile, onSaved }) {
   }
 
   return (
-    <ScrollView contentContainerStyle={s.screen} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={s.screen} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
       <Text style={s.logo}>DU·ON</Text>
       <Text style={s.h1}>Tu perfil y el de tu perro</Text>
       <Field label="Tu nombre" value={form.personName} onChangeText={set('personName')} autoComplete="given-name" maxLength={80} invalid={errors.includes('personName')} />
