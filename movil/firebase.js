@@ -15,8 +15,7 @@ const auth = initializeAuth(app, { persistence: getReactNativePersistence(AsyncS
 const db = getFirestore(app);
 
 const APP_ID = 'mx.com.duon.app';
-// Firebase Hosting's own domain: the emailed link opens the app through it (Dynamic Links are gone).
-const LINK_DOMAIN = `${FIREBASE_CONFIG.projectId}.firebaseapp.com`;
+// No linkDomain: Firebase refuses its own default domain there, and already uses it for app links (mobileLinksConfig = HOSTING_DOMAIN).
 const DOG_ID = 'principal'; // same fixed id as the web
 
 export const firebase = {
@@ -25,7 +24,6 @@ export const firebase = {
     handleCodeInApp: true,
     iOS: { bundleId: APP_ID },
     android: { packageName: APP_ID, installApp: false },
-    linkDomain: LINK_DOMAIN,
   }),
   isSignInLink: (href) => isSignInWithEmailLink(auth, href),
   signInWithLink: (email, href) => signInWithEmailLink(auth, email, href),
