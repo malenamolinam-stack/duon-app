@@ -48,5 +48,6 @@ export function parseLog(text) {
     else if (o.end) endedAt = o.end;
     else points.push(o);
   }
-  return { startedAt, endedAt, points };
+  // Android entrega primero la última ubicación guardada, que puede ser de antes de tocar Empezar.
+  return { startedAt, endedAt, points: points.filter((p) => !startedAt || p.t >= startedAt) };
 }

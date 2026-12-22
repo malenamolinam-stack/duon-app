@@ -31,3 +31,8 @@ test('lee el recorrido guardado aunque la última línea quedó a medias', () =>
   });
   assert.equal(parseLog('{"start":1}\n{"end":9}\n').endedAt, 9);
 });
+
+test('ignora los puntos de antes de tocar Empezar', () => {
+  const text = '{"start":100}\n{"lat":21,"lon":-89.6,"t":40}\n{"lat":21,"lon":-89.6,"t":105}\n';
+  assert.deepEqual(parseLog(text).points, [{ lat: 21, lon: -89.6, t: 105 }]);
+});
