@@ -5,7 +5,9 @@ import {
   initializeAuth, getReactNativePersistence, sendSignInLinkToEmail, isSignInWithEmailLink,
   signInWithEmailLink, onAuthStateChanged, signOut,
 } from 'firebase/auth';
-import { getFirestore, doc, getDoc, setDoc, writeBatch } from 'firebase/firestore';
+import {
+  getFirestore, doc, getDoc, setDoc, writeBatch, collection, query, orderBy, limit, getDocs,
+} from 'firebase/firestore';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FIREBASE_CONFIG } from '../src/config.js';
 
@@ -48,4 +50,15 @@ export const firebase = {
   },
   saveEvaluation: (uid, answers) =>
     setDoc(doc(db, 'people', uid, 'evaluations', 'inicial'), { ...answers, updated_at: new Date() }),
+  // The id is the start time, so saving the same walk again (a retry) overwrites it instead of duplicating it.
+  saveSession: (uid, session) =>
+    setDoc(doc(db, 'people', uid, 'sessions', String(session.started_at.getTime())), session),
+  // shortcut: the 50 newest walks only; add paging when someone has more.
+  async listSessions(uid) {
+    const snapshot = await getDocs(query(collection(db, 'people', uid, 'sessions'), orderBy('started_at', 'desc'), limit(50)));
+    return snapshot.docs.map((d) => {
+      const v = d.data();
+      return { ...v, id: d.id, started_at: v.started_at.toDate(), ended_at: v.ended_at.toDate() };
+    });
+  },
 };

@@ -1,0 +1,64 @@
+// Records the walk with the screen locked, the same way the GPS test that passed on iPhone and Android did.
+import * as Location from 'expo-location';
+import * as TaskManager from 'expo-task-manager';
+import { File, Paths } from 'expo-file-system';
+import { line, parseWalk } from './walk.js';
+
+const TASK = 'duon-paseo';
+// The walk lives in a file on the phone until it is saved in Firestore, so nothing is lost without signal or if the app closes.
+const LOG = new File(Paths.document, 'paseo.txt');
+const listeners = new Set();
+
+// Defined at load time so the system finds it when it wakes the app in the background.
+TaskManager.defineTask(TASK, ({ data, error }) => {
+  if (error || !data) return;
+  LOG.writeSync(data.locations.map((l) => line({ lat: l.coords.latitude, lon: l.coords.longitude, t: l.timestamp })).join(''), { append: true });
+  listeners.forEach((fn) => fn());
+});
+
+export const onPoints = (fn) => {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+};
+
+// The walk on the phone (running, paused, or finished and not yet saved), or null.
+export const readWalk = () => (LOG.exists ? parseWalk(LOG.textSync()) : null);
+export const forgetWalk = () => LOG.exists && LOG.delete();
+
+// Asks for "Always" location. Returns false if the person did not allow it.
+export async function askPermission() {
+  const fg = await Location.requestForegroundPermissionsAsync();
+  const bg = fg.granted ? await Location.requestBackgroundPermissionsAsync() : fg;
+  return bg.granted;
+}
+
+const startUpdates = () => Location.startLocationUpdatesAsync(TASK, {
+  accuracy: Location.Accuracy.BestForNavigation,
+  activityType: Location.ActivityType.Fitness,
+  distanceInterval: 0,
+  timeInterval: 5000,
+  pausesUpdatesAutomatically: false,
+  showsBackgroundLocationIndicator: true,
+  foregroundService: { notificationTitle: 'DU·ON', notificationBody: 'Grabando tu paseo' },
+});
+const stopUpdates = async () => {
+  if (await Location.hasStartedLocationUpdatesAsync(TASK).catch(() => false)) await Location.stopLocationUpdatesAsync(TASK);
+};
+
+export async function start() {
+  LOG.write(line({ start: Date.now() }));
+  await startUpdates();
+}
+export async function pause() {
+  await stopUpdates(); // no GPS while paused: saves battery
+  LOG.writeSync(line({ pause: Date.now() }), { append: true });
+}
+export async function resume() {
+  LOG.writeSync(line({ resume: Date.now() }), { append: true });
+  await startUpdates();
+}
+export async function finish() {
+  await stopUpdates();
+  LOG.writeSync(line({ end: Date.now() }), { append: true });
+  return readWalk();
+}

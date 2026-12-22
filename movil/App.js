@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as Linking from 'expo-linking';
@@ -10,6 +10,11 @@ import { Button, color, s } from './ui';
 import SignIn from './screens/SignIn';
 import Profile from './screens/Profile';
 import Evaluation from './screens/Evaluation';
+import Walk from './screens/Walk';
+import WalkSummary from './screens/WalkSummary';
+import History from './screens/History';
+import * as tracker from './tracker';
+import { toSession } from './walk.js';
 
 // The emailed link goes back to the web address; on a phone with the app, the link opens the app instead.
 const CONTINUE_URL = 'https://duon.com.mx/app/';
@@ -22,6 +27,21 @@ const storage = {
 const auth = createAuthService(firebase, () => CONTINUE_URL, storage, () => null);
 const profiles = createProfileService(firebase);
 
+// Saves a finished walk that is still only on the phone. Returns the saved session, or null if there was none or it failed.
+async function savePendingWalk(uid) {
+  const walk = tracker.readWalk();
+  if (!walk?.endedAt) return null;
+  const session = toSession(walk);
+  try {
+    await firebase.saveSession(uid, session);
+    tracker.forgetWalk();
+    return session;
+  } catch (error) {
+    console.error('Saving the walk failed:', error);
+    return null;
+  }
+}
+
 async function finishFromLink(url) {
   if (!url) return;
   const error = await auth.finishSignIn(url);
@@ -33,6 +53,13 @@ export default function App() {
   const [data, setData] = useState(null); // { profile, evaluation } for the signed-in person
   const [screen, setScreen] = useState('home');
   const [loadError, setLoadError] = useState(false);
+  const [shown, setShown] = useState(null); // { session, note } on the summary screen
+  const loadSessions = useCallback(() => firebase.listSessions(user.uid), [user]);
+
+  // Back home with a walk that could not be saved before (no signal): try again.
+  useEffect(() => {
+    if (user && screen === 'home') savePendingWalk(user.uid);
+  }, [user, screen]);
 
   useEffect(() => {
     auth.onAuthChange(setUser);
@@ -48,7 +75,8 @@ export default function App() {
     Promise.all([profiles.loadProfile(user.uid), firebase.getEvaluation(user.uid)])
       .then(([profile, evaluation]) => {
         setData({ profile, evaluation });
-        setScreen(!profile?.dog ? 'profile' : !evaluation ? 'evaluation' : 'home');
+        const walk = tracker.readWalk();
+        setScreen(!profile?.dog ? 'profile' : !evaluation ? 'evaluation' : walk && !walk.endedAt ? 'walk' : 'home');
       })
       .catch((error) => {
         console.error('Loading the profile failed:', error);
@@ -95,14 +123,46 @@ export default function App() {
     );
   }
 
+  if (screen === 'walk') {
+    return (
+      <Walk
+        dogName={data.profile?.dog?.name}
+        onBack={() => setScreen('home')}
+        onFinished={async (walk) => {
+          const saved = await savePendingWalk(user.uid);
+          setShown({
+            session: saved ?? toSession(walk),
+            note: saved ? 'Paseo guardado.' : 'Guardamos el paseo en tu teléfono. Se subirá cuando tengas internet.',
+          });
+          setScreen('summary');
+        }}
+      />
+    );
+  }
+  if (screen === 'summary') return <WalkSummary {...shown} onBack={() => setScreen('home')} />;
+  if (screen === 'history') {
+    return (
+      <History
+        load={loadSessions}
+        onOpen={(session) => {
+          setShown({ session });
+          setScreen('summary');
+        }}
+        onBack={() => setScreen('home')}
+      />
+    );
+  }
+
   const { person, dog } = data.profile;
   return (
     <ScrollView contentContainerStyle={s.screen}>
       <StatusBar style="dark" />
       <Text style={s.logo}>DU·ON</Text>
       <Text style={s.h1}>Hola, {person.name}</Text>
-      <Text style={s.muted}>Ya tenemos tu perfil, el de {dog.name} y su evaluación inicial. El paseo con GPS llega en la siguiente parte.</Text>
-      <Text style={s.muted}>Entraste como {user.email}</Text>
+      <Text style={s.muted}>¿Listos para salir, tú y {dog.name}?</Text>
+      <Button label="Salir a pasear" onPress={() => setScreen('walk')} />
+      <Button label="Tus paseos" secondary onPress={() => setScreen('history')} />
+      <Text style={[s.muted, { marginTop: 24 }]}>Entraste como {user.email}</Text>
       <Button label="Editar perfil" secondary onPress={() => setScreen('profile')} />
       <Button label="Editar evaluación" secondary onPress={() => setScreen('evaluation')} />
       <Button label="Salir" secondary onPress={() => auth.signOut()} />
