@@ -48,3 +48,5 @@ npm test
 ```
 
 Desde la raíz del repo, `npm test` también corre las pruebas de esta carpeta.
+
+- Android: las reglas `extraProguardRules` de `expo-build-properties` evitan que la app se cierre al abrir (react-native-maps 1.29.11 + R8, issue react-native-maps#6044). Quitarlas cuando react-native-maps traiga sus propias reglas.
