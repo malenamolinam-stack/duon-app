@@ -68,6 +68,11 @@
       "expo-secure-store"
     ],
     "owner": "mmolinam",
-    "scheme": "duon"
+    "scheme": "duon",
+    "extra": {
+      "eas": {
+        "projectId": "f6693d31-40e3-4835-b46c-1c25f18505d5"
+      }
+    }
   }
 }

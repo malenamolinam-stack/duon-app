@@ -39,7 +39,7 @@ Al terminar, Expo da un enlace (y un QR) para bajar el APK en el Android.
 Firebase ya no usa Dynamic Links: el enlace del correo pasa por `alpine-sentry-517314-d0.firebaseapp.com/__/auth/links`, y el teléfono lo abre en la app si la app está registrada en Firebase ([guía de Firebase](https://firebase.google.com/docs/auth/android/email-link-migration)).
 
 - HECHO (2026-12-22): apps registradas en Firebase. iPhone `1:1035932660006:ios:84fabfb10e6cba485b91e7` (Team ID A96THSV4L2) y Android `1:1035932660006:android:82f070a9c27f21ba5b91e7`. El proyecto ya usaba `mobileLinksConfig.domain = HOSTING_DOMAIN`.
-- FALTA en Android: registrar la huella SHA-256 de la firma del APK (la da `npx eas-cli credentials` después del primer build). Hasta entonces, en Android el enlace del correo abre la página web en lugar de la app.
+- HECHO en Android (2026-12-22): proyecto de Expo @mmolinam/duon; huella SHA-256 de la firma de Expo `1B:5E:82:ED:EB:4F:F7:64:28:05:F9:DB:FD:94:79:2F:0B:01:41:DB:80:AF:8F:E0:E3:7B:F4:2E:BD:CC:B5:00` registrada en Firebase.
 
 ## Pruebas
 
