@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "mx.com.duon.app",
+      "sha256_cert_fingerprints": ["1B:5E:82:ED:EB:4F:F7:64:28:05:F9:DB:FD:94:79:2F:0B:01:41:DB:80:AF:8F:E0:E3:7B:F4:2E:BD:CC:B5:00"]
+    }
+  }
+]

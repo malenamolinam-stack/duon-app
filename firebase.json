@@ -2,7 +2,8 @@
   "hosting": {
     "public": "dist",
     "ignore": [
-      "**/.*",
+      "**/.gitkeep",
+      "**/.DS_Store",
       "CNAME"
     ]
   }
