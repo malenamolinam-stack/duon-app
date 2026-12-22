@@ -65,7 +65,13 @@
           "isAndroidForegroundServiceEnabled": true
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "react-native-maps",
+        {
+          "androidGoogleMapsApiKey": "AIzaSyB53u59eY2AjoxNqx31P4odQShcuamEE88"
+        }
+      ]
     ],
     "owner": "mmolinam",
     "scheme": "duon",
