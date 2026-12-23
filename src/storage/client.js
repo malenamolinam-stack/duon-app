@@ -13,7 +13,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 // Everything a person owns lives under people/{uid}; these are its sub-collections.
-const OWNED = ['dogs', 'sessions', 'feedback'];
+const OWNED = ['dogs', 'sessions', 'feedback', 'evaluations'];
 // shortcut: one dog per person, stored under a fixed id; give dogs their own ids when a second dog is allowed.
 const DOG_ID = 'principal';
 

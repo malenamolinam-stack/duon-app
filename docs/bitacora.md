@@ -2,6 +2,20 @@
 
 Una entrada por día, la más nueva arriba. Plan que seguimos: «Plan 3 — app actual (PWA + Supabase)».
 
+## 2026-12-22 (martes)
+
+**MVP con GPS: plan aprobado y parte 1 empezada**
+- Prueba de GPS larga en Android (Samsung) PASÓ: 44 min, 4.8 km, 0 huecos de más de 1 min. GPS con Expo validado en iPhone y Android.
+- PR 22 (prueba de GPS) unido a `main`.
+- Decidido: el MVP sale completo, con las 20 funciones obligatorias del documento maestro, antes del 10 de marzo de 2027 (vence el crédito de Google Cloud, aprox. 11 de marzo). Plan: https://claude.ai/artifact/Lknh7agGSzL78V21TtaLgc
+- Parte 1 (22 dic → 4 ene): app nueva en `movil/` (Expo, identificador `mx.com.duon.app`), mismo Firebase que la web. Pantallas Entrar, Perfil y Evaluación inicial.
+
+**Pendiente / siguiente**
+- Registrar las apps de iPhone y Android en Firebase para que el enlace del correo abra la app.
+- Probar la parte 1 en iPhone y en Android.
+- Escribir a la UADY para la revisión de las reglas (las necesita la parte 4).
+- Actualizar el documento maestro: Expo en vez de Flutter, Firebase en vez de Supabase.
+
 ## 2026-12-11 (viernes)
 
 **Migración a Google Cloud (camino B: mover todo, Supabase queda de respaldo)**
