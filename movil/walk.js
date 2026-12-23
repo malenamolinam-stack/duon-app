@@ -85,3 +85,9 @@ export function formatPace(minPerKm) {
   const total = Math.round(minPerKm * 60);
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')} min/km`;
 }
+
+// What the voice says at each whole kilometer, e.g. "2 kilómetros, 24 minutos".
+export function kmPhrase(km, activeMs) {
+  const min = Math.round(activeMs / 60000);
+  return `${km === 1 ? 'Un kilómetro' : `${km} kilómetros`}, ${min === 1 ? 'un minuto' : `${min} minutos`}`;
+}

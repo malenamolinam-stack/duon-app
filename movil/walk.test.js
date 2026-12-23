@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { line, parseWalk, walkStats, toSession, formatDuration, formatPace } from './walk.js';
+import { line, parseWalk, walkStats, toSession, formatDuration, formatPace, kmPhrase } from './walk.js';
 
 // ~111 m per 0.001° of latitude.
 const p = (lat, t) => ({ lat, lon: -89.6, t });
@@ -58,4 +58,9 @@ test('accuracy is kept when the phone gives it, and left out when not', () => {
   const walk = parseWalk(log({ start: 0 }, { ...p(21.0, 1000), acc: 8.5 }, p(21.001, 2000)));
   assert.deepEqual(walk.segments[0].points.map((pt) => pt.acc), [8.5, undefined]);
   assert.ok(!('acc' in walk.segments[0].points[1])); // Firestore refuses undefined
+});
+
+test('kilometer phrase', () => {
+  assert.equal(kmPhrase(1, 60000), 'Un kilómetro, un minuto');
+  assert.equal(kmPhrase(3, 33.6 * 60000), '3 kilómetros, 34 minutos');
 });
