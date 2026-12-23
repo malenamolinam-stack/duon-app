@@ -12,7 +12,7 @@ const listeners = new Set();
 // Defined at load time so the system finds it when it wakes the app in the background.
 TaskManager.defineTask(TASK, ({ data, error }) => {
   if (error || !data) return;
-  LOG.writeSync(data.locations.map((l) => line({ lat: l.coords.latitude, lon: l.coords.longitude, t: l.timestamp })).join(''), { append: true });
+  LOG.writeSync(data.locations.map((l) => line({ lat: l.coords.latitude, lon: l.coords.longitude, t: l.timestamp, acc: l.coords.accuracy })).join(''), { append: true });
   listeners.forEach((fn) => fn());
 });
 
@@ -36,7 +36,7 @@ const startUpdates = () => Location.startLocationUpdatesAsync(TASK, {
   accuracy: Location.Accuracy.BestForNavigation,
   activityType: Location.ActivityType.Fitness,
   distanceInterval: 0,
-  timeInterval: 5000,
+  timeInterval: 1000, // Android only (iPhone already sends about one per second); 5 s cut corners and zigzagged
   pausesUpdatesAutomatically: false,
   showsBackgroundLocationIndicator: true,
   foregroundService: { notificationTitle: 'DU·ON', notificationBody: 'Grabando tu paseo' },

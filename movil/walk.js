@@ -1,5 +1,5 @@
 // A walk as it is written on the phone while it runs: one JSON line per event.
-// {"start":t} Empezar · {"pause":t} Pausar · {"resume":t} Seguir · {"end":t} Terminar · {"lat","lon","t"} each GPS point.
+// {"start":t} Empezar · {"pause":t} Pausar · {"resume":t} Seguir · {"end":t} Terminar · {"lat","lon","t","acc"} each GPS point (acc: accuracy radius in meters, when the phone gives it).
 import { metersBetween } from './track.js';
 
 export const line = (event) => JSON.stringify(event) + '\n';
@@ -34,7 +34,8 @@ export function parseWalk(text) {
     } else if (e.lat != null && !paused && segments.length) {
       const seg = segments[segments.length - 1];
       // Android first hands back the last known location, which can be from before Empezar or Seguir.
-      if (e.t >= seg.from) seg.points.push({ lat: e.lat, lon: e.lon, t: e.t });
+      // acc is left out when missing: Firestore refuses undefined values.
+      if (e.t >= seg.from) seg.points.push(e.acc != null ? { lat: e.lat, lon: e.lon, t: e.t, acc: e.acc } : { lat: e.lat, lon: e.lon, t: e.t });
     }
   }
   return { startedAt, endedAt, paused, segments };

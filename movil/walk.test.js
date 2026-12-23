@@ -53,3 +53,9 @@ test('formats', () => {
   assert.equal(formatPace(9.5), '9:30 min/km');
   assert.equal(formatPace(null), '—');
 });
+
+test('accuracy is kept when the phone gives it, and left out when not', () => {
+  const walk = parseWalk(log({ start: 0 }, { ...p(21.0, 1000), acc: 8.5 }, p(21.001, 2000)));
+  assert.deepEqual(walk.segments[0].points.map((pt) => pt.acc), [8.5, undefined]);
+  assert.ok(!('acc' in walk.segments[0].points[1])); // Firestore refuses undefined
+});
