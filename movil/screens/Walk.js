@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { ScrollView, Switch, Text, View } from 'react-native';
 import { Button, Choices, HoldButton, color, s } from '../ui';
 import { allowedPlans, phaseAt, planById } from '../intervals';
+import * as Location from 'expo-location';
+import { fetchWeather } from '../weather';
 import * as tracker from '../tracker';
 import { setVoiceOn, voiceOn } from '../voice';
 import { formatDistance, formatDuration, formatPace, formatSpeed, walkStats } from '../walk.js';
@@ -19,6 +21,18 @@ export default function Walk({ dogName, evaluation, onFinished, onBack }) {
   const [busy, setBusy] = useState(false);
   const [voice, setVoice] = useState(voiceOn);
   const [plan, setPlan] = useState('walk');
+  const [weather, setWeather] = useState(null);
+
+  // Weather where they are, only if location was already allowed (Empezar asks for it).
+  useEffect(() => {
+    if (walk) return;
+    (async () => {
+      if (!(await Location.getForegroundPermissionsAsync()).granted) return;
+      const here = (await Location.getLastKnownPositionAsync()) ?? (await Location.getCurrentPositionAsync());
+      const { lang, unit } = prefs();
+      setWeather(await fetchWeather(here.coords.latitude, here.coords.longitude, lang, unit === 'mi'));
+    })().catch((error) => console.error('Weather location failed:', error));
+  }, []);
   const running = walk && !walk.endedAt && !walk.paused;
   const paused = walk && !walk.endedAt && walk.paused;
 
@@ -88,6 +102,13 @@ export default function Walk({ dogName, evaluation, onFinished, onBack }) {
           onValueChange={(on) => { setVoiceOn(on); setVoice(on); }}
         />
       </View>
+      {!walk && weather ? (
+        <View style={{ marginBottom: 16 }} accessibilityLiveRegion="polite">
+          <Text style={s.label}>{weather.text}</Text>
+          <Text style={s.muted}>{t('weatherNow', weather)}</Text>
+          {weather.hot ? <Text style={s.message}>{t('hotWarning', { dog: dogName || t('yourDog') })}</Text> : null}
+        </View>
+      ) : null}
       {!walk ? (
         <Choices label={t('planLabel')} hint={t('planHint')} options={allowedPlans(evaluation).map((p) => [p.id, planLabel(p)])} value={plan} onChange={setPlan} />
       ) : null}
