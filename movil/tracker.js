@@ -3,7 +3,7 @@ import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 import { File, Paths } from 'expo-file-system';
 import { CUES, endCue, kmCue, line, parseWalk, walkStats } from './walk.js';
-import { say } from './voice';
+import { BELL, say } from './voice';
 
 const TASK = 'duon-paseo';
 // The walk lives in a file on the phone until it is saved in Firestore, so nothing is lost without signal or if the app closes.
@@ -61,7 +61,7 @@ export async function start() {
   LOG.write(line({ start: Date.now() }));
   lastKm = 0;
   await startUpdates();
-  say([CUES.start]);
+  say([BELL, CUES.start]);
 }
 export async function pause() {
   await stopUpdates(); // no GPS while paused: saves battery
@@ -78,6 +78,6 @@ export async function finish() {
   LOG.writeSync(line({ end: Date.now() }), { append: true });
   const walk = readWalk();
   const { meters, activeMs } = walkStats(walk, walk.endedAt);
-  say(endCue(meters, activeMs));
+  say([BELL, ...endCue(meters, activeMs)]);
   return walk;
 }
