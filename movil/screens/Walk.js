@@ -6,7 +6,7 @@ import * as Location from 'expo-location';
 import { fetchWeather } from '../weather';
 import * as tracker from '../tracker';
 import { setVoiceOn, voiceOn } from '../voice';
-import { formatDistance, formatDuration, formatPace, formatSpeed, walkStats } from '../walk.js';
+import { formatDistance, formatDuration, formatPace, formatSpeed, speedNow, walkStats } from '../walk.js';
 import { prefs, t } from '../prefs';
 
 // The walk in progress: Empezar, Pausar, Seguir, Terminar, with live time, distance, pace and speed.
@@ -70,6 +70,7 @@ export default function Walk({ dogName, evaluation, onFinished, onBack }) {
 
   const { unit } = prefs();
   const stats = walk && !walk.endedAt ? walkStats(walk, now) : null;
+  const kmh = stats && running ? speedNow(walk, now) : 0;
   const phase = stats && phaseAt(planById(walk.plan), stats.activeMs);
   return (
     <ScrollView contentContainerStyle={s.screen}>
@@ -84,8 +85,14 @@ export default function Walk({ dogName, evaluation, onFinished, onBack }) {
             </Text>
           ) : null}
           <Text style={s.label}>{t('distance')}: {formatDistance(stats.meters, unit)}</Text>
-          <Text style={s.label}>{t('pace')}: {formatPace(stats.paceMinPerKm, unit)}</Text>
-          <Text style={s.label}>{t('speed')}: {formatSpeed(stats.speedKmh, unit)}</Text>
+          {kmh ? (
+            <>
+              <Text style={s.label}>{t('pace')}: {formatPace(60 / kmh, unit)}</Text>
+              <Text style={s.label}>{t('speed')}: {formatSpeed(kmh, unit)}</Text>
+            </>
+          ) : running ? (
+            <Text style={s.label}>{t('stopped')}</Text>
+          ) : null}
         </View>
       ) : (
         <Text style={s.muted}>{t('walkIntro')}</Text>

@@ -10,8 +10,9 @@ const when = (d) => d.toLocaleString(locale(), { weekday: 'long', day: 'numeric'
 export default function WalkSummary({ session, note, onBack }) {
   const { unit } = prefs();
   const km = session.meters / 1000;
-  const pace = km >= 0.05 ? session.active_ms / 60000 / km : null;
-  const speed = session.active_ms > 0 ? km / (session.active_ms / 3600000) : 0;
+  const moving = session.moving_ms ?? session.active_ms; // walks saved before 24 Dec have no moving time
+  const pace = km >= 0.05 && moving > 0 ? moving / 60000 / km : null;
+  const speed = moving > 0 ? km / (moving / 3600000) : 0;
   return (
     <ScrollView contentContainerStyle={s.screen}>
       <Text style={s.logo}>DU·ON</Text>
@@ -20,6 +21,7 @@ export default function WalkSummary({ session, note, onBack }) {
       <RouteMap segments={session.segments} />
       <Text style={s.label}>{t('distance')}: {formatDistance(session.meters, unit)}</Text>
       <Text style={s.label}>{t('time')}: {formatDuration(session.active_ms)}</Text>
+      {session.moving_ms != null ? <Text style={s.label}>{t('movingTime')}: {formatDuration(session.moving_ms)}</Text> : null}
       <Text style={s.label}>{t('pace')}: {formatPace(pace, unit)}</Text>
       <Text style={s.label}>{t('speed')}: {formatSpeed(speed, unit)}</Text>
       {note ? <Text style={s.message} accessibilityLiveRegion="polite">{note}</Text> : null}
