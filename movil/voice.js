@@ -20,12 +20,14 @@ const ready = setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackgroun
 let player = null;
 let queue = Promise.resolve();
 
+// Resolves when the clip ends, or after 8 s at most: if iOS never reports the end (a call, Bluetooth or the car taking
+// the audio), the queue would otherwise stay stuck and every later cue of the walk would be silent.
 function play(source) {
   player ??= createAudioPlayer();
   return new Promise((resolve) => {
-    const sub = player.addListener('playbackStatusUpdate', (s) => {
-      if (s.didJustFinish) { sub.remove(); resolve(); }
-    });
+    const done = () => { clearTimeout(timer); sub.remove(); resolve(); };
+    const timer = setTimeout(done, 8000);
+    const sub = player.addListener('playbackStatusUpdate', (s) => s.didJustFinish && done());
     player.replace(source);
     player.play();
   });
