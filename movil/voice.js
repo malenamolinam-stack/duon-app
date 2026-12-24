@@ -1,7 +1,7 @@
 // Spoken cues with clips recorded once with Google's natural voice (assets/voz), so every phone sounds the same, offline.
 // The audio mode lets them play with the screen locked. A cue without clips is read by the phone's own voice.
 import * as Speech from 'expo-speech';
-import { createAudioPlayer, setAudioModeAsync } from 'expo-audio';
+import { createAudioPlayer, setAudioModeAsync, setIsAudioActiveAsync } from 'expo-audio';
 import { File, Paths } from 'expo-file-system';
 import CLIPS from './assets/voz';
 import { prefs } from './prefs';
@@ -14,7 +14,10 @@ const SETTING = new File(Paths.document, 'voz-apagada.txt');
 export const voiceOn = () => !SETTING.exists;
 export const setVoiceOn = (on) => (on ? SETTING.exists && SETTING.delete() : SETTING.write('1'));
 
-const ready = setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'duckOthers' })
+// Set again before every cue: another app (Spotify, a call, the car) can change the phone's audio session meanwhile,
+// and without playsInSilentMode an iPhone in silent mode plays nothing.
+const wake = () => setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'duckOthers' })
+  .then(() => setIsAudioActiveAsync(true))
   .catch((error) => console.error('Audio mode failed:', error));
 
 let player = null;
@@ -34,7 +37,7 @@ function play(source) {
 }
 
 async function speak(parts) {
-  await ready;
+  await wake();
   const words = parts.filter((p) => p !== BELL);
   if (words.every((p) => SOUNDS[p])) {
     for (const p of parts) await play(SOUNDS[p]);
