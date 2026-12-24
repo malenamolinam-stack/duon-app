@@ -2,19 +2,31 @@
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 import { File, Paths } from 'expo-file-system';
-import { line, parseWalk } from './walk.js';
+import { CUES, endCue, kmCue, line, parseWalk, walkStats } from './walk.js';
+import { BELL, say } from './voice';
 
 const TASK = 'duon-paseo';
 // The walk lives in a file on the phone until it is saved in Firestore, so nothing is lost without signal or if the app closes.
 const LOG = new File(Paths.document, 'paseo.txt');
 const listeners = new Set();
+let lastKm = null; // whole kilometers already announced; null until the first points after the app (re)loads
 
 // Defined at load time so the system finds it when it wakes the app in the background.
 TaskManager.defineTask(TASK, ({ data, error }) => {
   if (error || !data) return;
   LOG.writeSync(data.locations.map((l) => line({ lat: l.coords.latitude, lon: l.coords.longitude, t: l.timestamp, acc: l.coords.accuracy })).join(''), { append: true });
   listeners.forEach((fn) => fn());
+  announceKm();
 });
+
+function announceKm() {
+  const walk = readWalk();
+  if (!walk || walk.paused || walk.endedAt) return;
+  const { meters, activeMs } = walkStats(walk);
+  const km = Math.floor(meters / 1000);
+  if (lastKm !== null && km > lastKm) say(kmCue(km, activeMs));
+  lastKm = km; // after a reload, start counting from here instead of repeating old kilometers
+}
 
 export const onPoints = (fn) => {
   listeners.add(fn);
@@ -47,18 +59,25 @@ const stopUpdates = async () => {
 
 export async function start() {
   LOG.write(line({ start: Date.now() }));
+  lastKm = 0;
   await startUpdates();
+  say([BELL, CUES.start]);
 }
 export async function pause() {
   await stopUpdates(); // no GPS while paused: saves battery
   LOG.writeSync(line({ pause: Date.now() }), { append: true });
+  say([CUES.pause]);
 }
 export async function resume() {
   LOG.writeSync(line({ resume: Date.now() }), { append: true });
   await startUpdates();
+  say([CUES.resume]);
 }
 export async function finish() {
   await stopUpdates();
   LOG.writeSync(line({ end: Date.now() }), { append: true });
-  return readWalk();
+  const walk = readWalk();
+  const { meters, activeMs } = walkStats(walk, walk.endedAt);
+  say([BELL, ...endCue(meters, activeMs)]);
+  return walk;
 }

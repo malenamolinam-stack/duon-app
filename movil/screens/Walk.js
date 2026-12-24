@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
-import { Button, s } from '../ui';
+import { ScrollView, Switch, Text, View } from 'react-native';
+import { Button, HoldButton, s } from '../ui';
 import * as tracker from '../tracker';
+import { setVoiceOn, voiceOn } from '../voice';
 import { formatDuration, formatKm, formatPace, walkStats } from '../walk.js';
 
 // The walk in progress: Empezar, Pausar, Seguir, Terminar, with live time, distance, pace and speed.
@@ -11,6 +12,7 @@ export default function Walk({ dogName, onFinished, onBack }) {
   const [now, setNow] = useState(Date.now());
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [voice, setVoice] = useState(voiceOn);
   const running = walk && !walk.endedAt && !walk.paused;
   const paused = walk && !walk.endedAt && walk.paused;
 
@@ -64,10 +66,22 @@ export default function Walk({ dogName, onFinished, onBack }) {
       {walk?.endedAt ? (
         <Text style={s.message}>Tu paseo anterior todavía no se guarda porque faltó internet. Vuelve al inicio con conexión y se guarda solo.</Text>
       ) : null}
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+        <Text style={s.label} nativeID="voz">Avisos por voz</Text>
+        <Switch
+          accessibilityLabelledBy="voz"
+          accessibilityLabel="Avisos por voz"
+          value={voice}
+          onValueChange={(on) => { setVoiceOn(on); setVoice(on); }}
+        />
+      </View>
       {!walk ? <Button label="Empezar" onPress={begin} disabled={busy} /> : null}
       {running ? <Button label="Pausar" secondary onPress={() => act(tracker.pause)} disabled={busy} /> : null}
       {paused ? <Button label="Seguir" onPress={() => act(tracker.resume)} disabled={busy} /> : null}
-      {running || paused ? <Button label="Terminar" onPress={end} disabled={busy} /> : null}
+      {running || paused ? (
+        // Held for 1.5 s so a touch in the pocket can't end the walk.
+        <HoldButton label="Terminar" hint="Mantén presionado para terminar el paseo" onTap={() => setMessage('Mantén presionado Terminar hasta que se llene.')} onDone={end} disabled={busy} />
+      ) : null}
       {!running && !paused ? <Button label="Volver" secondary onPress={onBack} disabled={busy} /> : null}
       <Text style={s.message} accessibilityLiveRegion="polite">{message}</Text>
     </ScrollView>
