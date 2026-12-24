@@ -3,7 +3,8 @@ import { ScrollView, Switch, Text, View } from 'react-native';
 import { Button, HoldButton, s } from '../ui';
 import * as tracker from '../tracker';
 import { setVoiceOn, voiceOn } from '../voice';
-import { formatDuration, formatKm, formatPace, walkStats } from '../walk.js';
+import { formatDistance, formatDuration, formatPace, formatSpeed, walkStats } from '../walk.js';
+import { prefs, t } from '../prefs';
 
 // The walk in progress: Empezar, Pausar, Seguir, Terminar, with live time, distance, pace and speed.
 // `onFinished(walk)` gets the finished walk read back from the phone.
@@ -32,7 +33,7 @@ export default function Walk({ dogName, onFinished, onBack }) {
       await step();
     } catch (error) {
       console.error('Walk step failed:', error);
-      setMessage('Algo falló con el GPS. Inténtalo de nuevo.');
+      setMessage(t('gpsFailed'));
     } finally {
       setWalk(tracker.readWalk());
       setBusy(false);
@@ -41,48 +42,49 @@ export default function Walk({ dogName, onFinished, onBack }) {
 
   const begin = () => act(async () => {
     if (!(await tracker.askPermission())) {
-      setMessage('Hace falta el permiso de ubicación «Siempre». Actívalo en Ajustes › Privacidad › Ubicación › DU·ON.');
+      setMessage(t('needAlways'));
       return;
     }
     await tracker.start();
   });
   const end = () => act(async () => onFinished(await tracker.finish()));
 
+  const { unit } = prefs();
   const stats = walk && !walk.endedAt ? walkStats(walk, now) : null;
   return (
     <ScrollView contentContainerStyle={s.screen}>
       <Text style={s.logo}>DU·ON</Text>
-      <Text style={s.h1}>{running ? 'Paseando' : paused ? 'En pausa' : `Salir con ${dogName || 'tu perro'}`}</Text>
+      <Text style={s.h1}>{running ? t('walking') : paused ? t('paused') : t('goOutWith', { dog: dogName || t('yourDog') })}</Text>
       {stats ? (
         <View accessibilityLiveRegion="polite" style={{ marginBottom: 16 }}>
           <Text style={[s.h1, { fontSize: 48 }]}>{formatDuration(stats.activeMs)}</Text>
-          <Text style={s.label}>Distancia: {formatKm(stats.meters)}</Text>
-          <Text style={s.label}>Ritmo: {formatPace(stats.paceMinPerKm)}</Text>
-          <Text style={s.label}>Velocidad: {stats.speedKmh.toFixed(1)} km/h</Text>
+          <Text style={s.label}>{t('distance')}: {formatDistance(stats.meters, unit)}</Text>
+          <Text style={s.label}>{t('pace')}: {formatPace(stats.paceMinPerKm, unit)}</Text>
+          <Text style={s.label}>{t('speed')}: {formatSpeed(stats.speedKmh, unit)}</Text>
         </View>
       ) : (
-        <Text style={s.muted}>Toca Empezar, guarda el teléfono en tu bolsillo y sal con tu perro. Puedes bloquear la pantalla: el recorrido se sigue grabando.</Text>
+        <Text style={s.muted}>{t('walkIntro')}</Text>
       )}
       {walk?.endedAt ? (
-        <Text style={s.message}>Tu paseo anterior todavía no se guarda porque faltó internet. Vuelve al inicio con conexión y se guarda solo.</Text>
+        <Text style={s.message}>{t('pendingWalk')}</Text>
       ) : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-        <Text style={s.label} nativeID="voz">Avisos por voz</Text>
+        <Text style={s.label} nativeID="voz">{t('voiceCues')}</Text>
         <Switch
           accessibilityLabelledBy="voz"
-          accessibilityLabel="Avisos por voz"
+          accessibilityLabel={t('voiceCues')}
           value={voice}
           onValueChange={(on) => { setVoiceOn(on); setVoice(on); }}
         />
       </View>
-      {!walk ? <Button label="Empezar" onPress={begin} disabled={busy} /> : null}
-      {running ? <Button label="Pausar" secondary onPress={() => act(tracker.pause)} disabled={busy} /> : null}
-      {paused ? <Button label="Seguir" onPress={() => act(tracker.resume)} disabled={busy} /> : null}
+      {!walk ? <Button label={t('start')} onPress={begin} disabled={busy} /> : null}
+      {running ? <Button label={t('pause')} secondary onPress={() => act(tracker.pause)} disabled={busy} /> : null}
+      {paused ? <Button label={t('resume')} onPress={() => act(tracker.resume)} disabled={busy} /> : null}
       {running || paused ? (
         // Held for 1.5 s so a touch in the pocket can't end the walk.
-        <HoldButton label="Terminar" hint="Mantén presionado para terminar el paseo" onTap={() => setMessage('Mantén presionado Terminar hasta que se llene.')} onDone={end} disabled={busy} />
+        <HoldButton label={t('finish')} hint={t('finishHint')} onTap={() => setMessage(t('finishTap'))} onDone={end} disabled={busy} />
       ) : null}
-      {!running && !paused ? <Button label="Volver" secondary onPress={onBack} disabled={busy} /> : null}
+      {!running && !paused ? <Button label={t('back')} secondary onPress={onBack} disabled={busy} /> : null}
       <Text style={s.message} accessibilityLiveRegion="polite">{message}</Text>
     </ScrollView>
   );

@@ -2,14 +2,15 @@
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 import { File, Paths } from 'expo-file-system';
-import { CUES, endCue, kmCue, line, parseWalk, walkStats } from './walk.js';
+import { UNIT_METERS, cue, endCue, line, parseWalk, unitCue, walkStats } from './walk.js';
+import { prefs, t } from './prefs';
 import { BELL, say } from './voice';
 
 const TASK = 'duon-paseo';
 // The walk lives in a file on the phone until it is saved in Firestore, so nothing is lost without signal or if the app closes.
 const LOG = new File(Paths.document, 'paseo.txt');
 const listeners = new Set();
-let lastKm = null; // whole kilometers already announced; null until the first points after the app (re)loads
+let lastKm = null; // whole kilometers (or miles) already announced; null until the first points after the app (re)loads
 
 // Defined at load time so the system finds it when it wakes the app in the background.
 TaskManager.defineTask(TASK, ({ data, error }) => {
@@ -23,8 +24,9 @@ function announceKm() {
   const walk = readWalk();
   if (!walk || walk.paused || walk.endedAt) return;
   const { meters, activeMs } = walkStats(walk);
-  const km = Math.floor(meters / 1000);
-  if (lastKm !== null && km > lastKm) say(kmCue(km, activeMs));
+  const { lang, unit } = prefs();
+  const km = Math.floor(meters / UNIT_METERS[unit]);
+  if (lastKm !== null && km > lastKm) say(unitCue(km, activeMs, lang, unit));
   lastKm = km; // after a reload, start counting from here instead of repeating old kilometers
 }
 
@@ -51,7 +53,7 @@ const startUpdates = () => Location.startLocationUpdatesAsync(TASK, {
   timeInterval: 1000, // Android only (iPhone already sends about one per second); 5 s cut corners and zigzagged
   pausesUpdatesAutomatically: false,
   showsBackgroundLocationIndicator: true,
-  foregroundService: { notificationTitle: 'DU·ON', notificationBody: 'Grabando tu paseo' },
+  foregroundService: { notificationTitle: 'DU·ON', notificationBody: t('recording') },
 });
 const stopUpdates = async () => {
   if (await Location.hasStartedLocationUpdatesAsync(TASK).catch(() => false)) await Location.stopLocationUpdatesAsync(TASK);
@@ -61,23 +63,23 @@ export async function start() {
   LOG.write(line({ start: Date.now() }));
   lastKm = 0;
   await startUpdates();
-  say([BELL, CUES.start]);
+  say([BELL, ...cue(prefs().lang, 'start')]);
 }
 export async function pause() {
   await stopUpdates(); // no GPS while paused: saves battery
   LOG.writeSync(line({ pause: Date.now() }), { append: true });
-  say([CUES.pause]);
+  say(cue(prefs().lang, 'pause'));
 }
 export async function resume() {
   LOG.writeSync(line({ resume: Date.now() }), { append: true });
   await startUpdates();
-  say([CUES.resume]);
+  say(cue(prefs().lang, 'resume'));
 }
 export async function finish() {
   await stopUpdates();
   LOG.writeSync(line({ end: Date.now() }), { append: true });
   const walk = readWalk();
   const { meters, activeMs } = walkStats(walk, walk.endedAt);
-  say([BELL, ...endCue(meters, activeMs)]);
+  say([BELL, ...endCue(meters, activeMs, prefs().lang, prefs().unit)]);
   return walk;
 }

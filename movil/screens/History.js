@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text } from 'react-native';
 import { Button, s } from '../ui';
-import { formatDuration, formatKm } from '../walk.js';
+import { formatDistance, formatDuration } from '../walk.js';
+import { locale, prefs, t } from '../prefs';
 
-const day = (d) => d.toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' });
+const day = (d) => d.toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' });
 
 // The person's past walks, newest first. `load()` returns them; tapping one opens it.
 export default function History({ load, onOpen, onBack }) {
@@ -20,18 +21,18 @@ export default function History({ load, onOpen, onBack }) {
   return (
     <ScrollView contentContainerStyle={s.screen}>
       <Text style={s.logo}>DU·ON</Text>
-      <Text style={s.h1}>Tus paseos</Text>
-      {failed ? <Text style={s.message}>No pudimos cargar tus paseos. Revisa tu conexión.</Text> : null}
-      {sessions === null && !failed ? <Text style={s.muted}>Cargando…</Text> : null}
-      {sessions?.length === 0 ? <Text style={s.muted}>Todavía no hay paseos. ¡El primero los espera!</Text> : null}
+      <Text style={s.h1}>{t('yourWalks')}</Text>
+      {failed ? <Text style={s.message}>{t('walksFailed')}</Text> : null}
+      {sessions === null && !failed ? <Text style={s.muted}>{t('loading')}</Text> : null}
+      {sessions?.length === 0 ? <Text style={s.muted}>{t('noWalks')}</Text> : null}
       {sessions?.map((session) => (
         <Pressable key={session.id} accessibilityRole="button" onPress={() => onOpen(session)} style={s.option}>
           <Text style={s.optionText}>
-            {day(session.started_at)} · {formatKm(session.meters)} · {formatDuration(session.active_ms)}
+            {day(session.started_at)} · {formatDistance(session.meters, prefs().unit)} · {formatDuration(session.active_ms)}
           </Text>
         </Pressable>
       ))}
-      <Button label="Volver" secondary onPress={onBack} />
+      <Button label={t('back')} secondary onPress={onBack} />
     </ScrollView>
   );
 }

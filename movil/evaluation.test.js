@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { QUESTIONS, findEvaluationErrors, cleanEvaluation } from './evaluation.js';
 
-const complete = Object.fromEntries(QUESTIONS.map((q) => [q.id, q.options[0][0]]));
+const complete = Object.fromEntries(QUESTIONS.map((q) => [q.id, q.options[0]]));
 
 test('a full evaluation with a breed has no errors', () => {
   assert.deepEqual(findEvaluationErrors({ ...complete, breed: 'Beagle' }), []);
@@ -28,7 +28,7 @@ test('cleanEvaluation keeps only known questions and drops a stale breed', () =>
 
 test('option ids are unique within each question', () => {
   for (const q of QUESTIONS) {
-    const ids = q.options.map(([id]) => id);
+    const ids = q.options;
     assert.equal(new Set(ids).size, ids.length, q.id);
   }
 });

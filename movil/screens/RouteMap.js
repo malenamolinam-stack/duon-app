@@ -1,11 +1,12 @@
 import MapView, { Polyline } from 'react-native-maps';
 import { Text } from 'react-native';
 import { color, s } from '../ui';
+import { t } from '../prefs';
 
 // The route as one line per stretch (a pause leaves a gap). Apple Maps on iPhone, Google Maps on Android.
 export default function RouteMap({ segments }) {
   const points = segments.flatMap((seg) => seg.points);
-  if (points.length < 2) return <Text style={s.muted}>No hay suficientes puntos para dibujar el recorrido.</Text>;
+  if (points.length < 2) return <Text style={s.muted}>{t('noRoute')}</Text>;
   const lats = points.map((p) => p.lat);
   const lons = points.map((p) => p.lon);
   const region = {
@@ -18,7 +19,7 @@ export default function RouteMap({ segments }) {
     <MapView
       style={{ height: 320, borderRadius: 20, marginBottom: 16 }}
       initialRegion={region}
-      accessibilityLabel="Mapa del recorrido"
+      accessibilityLabel={t('routeMap')}
     >
       {segments.map((seg, i) => (
         <Polyline
