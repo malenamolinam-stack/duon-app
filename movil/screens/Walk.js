@@ -67,7 +67,10 @@ export default function Walk({ dogName, onFinished, onBack }) {
       {!walk ? <Button label="Empezar" onPress={begin} disabled={busy} /> : null}
       {running ? <Button label="Pausar" secondary onPress={() => act(tracker.pause)} disabled={busy} /> : null}
       {paused ? <Button label="Seguir" onPress={() => act(tracker.resume)} disabled={busy} /> : null}
-      {running || paused ? <Button label="Terminar" onPress={end} disabled={busy} /> : null}
+      {running || paused ? (
+        // Held for 1.5 s so a touch in the pocket can't end the walk.
+        <Button label="Terminar (mantén presionado)" hint="Mantén presionado para terminar el paseo" onPress={() => setMessage('Mantén presionado Terminar para acabar el paseo.')} onLongPress={end} disabled={busy} />
+      ) : null}
       {!running && !paused ? <Button label="Volver" secondary onPress={onBack} disabled={busy} /> : null}
       <Text style={s.message} accessibilityLiveRegion="polite">{message}</Text>
     </ScrollView>
