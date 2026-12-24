@@ -2,7 +2,8 @@
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 import { File, Paths } from 'expo-file-system';
-import { UNIT_METERS, cue, endCue, line, parseWalk, unitCue, walkStats } from './walk.js';
+import { UNIT_METERS, cue, endCue, line, parseWalk, phaseCue, unitCue, walkStats } from './walk.js';
+import { phaseAt, planById } from './intervals';
 import { prefs, t } from './prefs';
 import { BELL, say } from './voice';
 
@@ -11,6 +12,7 @@ const TASK = 'duon-paseo';
 const LOG = new File(Paths.document, 'paseo.txt');
 const listeners = new Set();
 let lastKm = null; // whole kilometers (or miles) already announced; null until the first points after the app (re)loads
+let lastPhase = null; // routine step already announced, same idea
 
 // Defined at load time so the system finds it when it wakes the app in the background.
 TaskManager.defineTask(TASK, ({ data, error }) => {
@@ -28,6 +30,10 @@ function announceKm() {
   const km = Math.floor(meters / UNIT_METERS[unit]);
   if (lastKm !== null && km > lastKm) say(unitCue(km, activeMs, lang, unit));
   lastKm = km; // after a reload, start counting from here instead of repeating old kilometers
+  const phase = phaseAt(planById(walk.plan), activeMs);
+  const step = phase && (phase.done ? 'done' : phase.index);
+  if (lastPhase !== null && step !== lastPhase) say(phase.done ? cue(lang, 'done') : phaseCue(lang, phase.kind, phase.minutes));
+  lastPhase = step;
 }
 
 export const onPoints = (fn) => {
@@ -59,11 +65,13 @@ const stopUpdates = async () => {
   if (await Location.hasStartedLocationUpdatesAsync(TASK).catch(() => false)) await Location.stopLocationUpdatesAsync(TASK);
 };
 
-export async function start() {
-  LOG.write(line({ start: Date.now() }));
+export async function start(planId = 'walk') {
+  LOG.write(line({ start: Date.now(), plan: planId }));
   lastKm = 0;
+  const first = phaseAt(planById(planId), 0);
+  lastPhase = first ? 0 : null;
   await startUpdates();
-  say([BELL, ...cue(prefs().lang, 'start')]);
+  say([BELL, ...cue(prefs().lang, 'start'), ...(first ? phaseCue(prefs().lang, first.kind, first.minutes) : [])]);
 }
 export async function pause() {
   await stopUpdates(); // no GPS while paused: saves battery

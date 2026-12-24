@@ -129,6 +129,7 @@ export default function App() {
     return (
       <Walk
         dogName={data.profile?.dog?.name}
+        evaluation={data.evaluation}
         onBack={() => setScreen('home')}
         onFinished={async (walk) => {
           const saved = await savePendingWalk(user.uid);
