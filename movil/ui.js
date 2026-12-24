@@ -1,25 +1,51 @@
 // DU·ON look from the V17 prototype, same colors as src/app.css.
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useRef } from 'react';
+import { Animated, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 export const color = {
   green: '#426f51', ink: '#263b2d', mute: '#5f7465', cream: '#f8f7f1',
   bg: '#edf3ed', line: '#bfcfbe', orange: '#e78949', error: '#b3261e',
 };
 
-export function Button({ label, onPress, onLongPress, hint, disabled, secondary }) {
+export function Button({ label, onPress, disabled, secondary }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
-      onLongPress={onLongPress}
-      delayLongPress={1500}
-      accessibilityHint={hint}
       style={[s.button, secondary && s.secondary, disabled && { opacity: 0.5 }]}
     >
       {/* Dark green on orange: white on this orange is too faint (contrast 2.6). */}
       <Text style={[s.buttonText, secondary && { color: color.green }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+// A button that fills while held and fires `onDone` when full; letting go early empties it. A short tap calls `onTap`.
+export function HoldButton({ label, hint, onDone, onTap, disabled, ms = 1500 }) {
+  const fill = useRef(new Animated.Value(0)).current;
+  const hold = () => Animated.timing(fill, { toValue: 1, duration: ms, useNativeDriver: false })
+    .start(({ finished }) => finished && (fill.setValue(0), onDone()));
+  const release = () => fill.stopAnimation((v) => v < 1 && Animated.timing(fill, { toValue: 0, duration: 150, useNativeDriver: false }).start());
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityHint={hint}
+      accessibilityState={{ disabled: !!disabled }}
+      accessibilityActions={[{ name: 'longpress' }]}
+      onAccessibilityAction={(e) => e.nativeEvent.actionName === 'longpress' && onDone()}
+      disabled={disabled}
+      onPressIn={hold}
+      onPressOut={release}
+      onPress={onTap}
+      style={[s.button, { overflow: 'hidden' }, disabled && { opacity: 0.5 }]}
+    >
+      <Animated.View
+        style={{ position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: color.green, opacity: 0.45,
+          width: fill.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }}
+      />
+      <Text style={s.buttonText}>{label}</Text>
     </Pressable>
   );
 }
