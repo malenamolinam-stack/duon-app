@@ -18,8 +18,12 @@ export function readWeather(data) {
 }
 
 // Returns the weather at lat/lon, or null without a key or on any error (the walk never depends on it).
+// shortcut: at most one call every 30 min per app opening; real protection is a server-side call before the public launch.
+let last = null; // { at, key, weather }
 export async function fetchWeather(lat, lon, lang, imperial) {
   if (!KEY) return null;
+  const cacheKey = `${lang}${imperial}`;
+  if (last && last.key === cacheKey && Date.now() - last.at < 30 * 60000) return last.weather;
   const q = new URLSearchParams({
     key: KEY, 'location.latitude': lat, 'location.longitude': lon,
     languageCode: lang, unitsSystem: imperial ? 'IMPERIAL' : 'METRIC',
@@ -27,7 +31,9 @@ export async function fetchWeather(lat, lon, lang, imperial) {
   try {
     const res = await fetch(`https://weather.googleapis.com/v1/currentConditions:lookup?${q}`);
     if (!res.ok) throw new Error(`Weather ${res.status}`);
-    return readWeather(await res.json());
+    const weather = readWeather(await res.json());
+    last = { at: Date.now(), key: cacheKey, weather };
+    return weather;
   } catch (error) {
     console.error('Weather failed:', error);
     return null;
