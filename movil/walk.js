@@ -86,8 +86,27 @@ export function formatPace(minPerKm) {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')} min/km`;
 }
 
-// What the voice says at each whole kilometer, e.g. "2 kilómetros, 24 minutos".
-export function kmPhrase(km, activeMs) {
-  const min = Math.round(activeMs / 60000);
-  return `${km === 1 ? 'Un kilómetro' : `${km} kilómetros`}, ${min === 1 ? 'un minuto' : `${min} minutos`}`;
+// Spoken cues are lists of clips recorded once with a natural voice (assets/voz); allClips() is what gets recorded.
+export const CUES = { start: 'Empezamos. Buen paseo.', pause: 'Pausa.', resume: 'Seguimos.', end: 'Paseo terminado.' };
+const MAX_KM = 42;
+const MAX_MIN = 300;
+const MAX_TENTHS = 309; // 30.9 km on the summary
+
+const kmClip = (km) => (km === 1 ? 'Un kilómetro,' : `${km} kilómetros,`);
+const minClip = (min) => (min === 0 ? 'menos de un minuto.' : min === 1 ? 'un minuto.' : `${min} minutos.`);
+const distClip = (tenths) => `${Math.floor(tenths / 10)} punto ${tenths % 10} kilómetros en`;
+
+export function allClips() {
+  const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+  return [...Object.values(CUES), ...range(1, MAX_KM).map(kmClip), ...range(0, MAX_MIN).map(minClip), ...range(0, MAX_TENTHS).map(distClip)];
+}
+
+// At each whole kilometer, e.g. "2 kilómetros, 24 minutos."
+export function kmCue(km, activeMs) {
+  return [kmClip(km), minClip(Math.round(activeMs / 60000))];
+}
+
+// At the end, e.g. "Paseo terminado. 2 punto 3 kilómetros en 28 minutos."
+export function endCue(meters, activeMs) {
+  return [CUES.end, distClip(Math.round(meters / 100)), minClip(Math.round(activeMs / 60000))];
 }

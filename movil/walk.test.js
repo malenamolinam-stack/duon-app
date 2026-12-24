@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { line, parseWalk, walkStats, toSession, formatDuration, formatPace, kmPhrase } from './walk.js';
+import { line, parseWalk, walkStats, toSession, formatDuration, formatPace, kmCue, endCue, allClips } from './walk.js';
 
 // ~111 m per 0.001° of latitude.
 const p = (lat, t) => ({ lat, lon: -89.6, t });
@@ -60,7 +60,12 @@ test('accuracy is kept when the phone gives it, and left out when not', () => {
   assert.ok(!('acc' in walk.segments[0].points[1])); // Firestore refuses undefined
 });
 
-test('kilometer phrase', () => {
-  assert.equal(kmPhrase(1, 60000), 'Un kilómetro, un minuto');
-  assert.equal(kmPhrase(3, 33.6 * 60000), '3 kilómetros, 34 minutos');
+test('spoken cues are made of recorded clips', () => {
+  assert.deepEqual(kmCue(1, 60000), ['Un kilómetro,', 'un minuto.']);
+  assert.deepEqual(kmCue(3, 33.6 * 60000), ['3 kilómetros,', '34 minutos.']);
+  assert.deepEqual(endCue(2340, 28 * 60000), ['Paseo terminado.', '2 punto 3 kilómetros en', '28 minutos.']);
+  assert.deepEqual(endCue(40, 20000), ['Paseo terminado.', '0 punto 0 kilómetros en', 'menos de un minuto.']);
+  const clips = new Set(allClips());
+  for (const clip of [...kmCue(42, 300 * 60000), ...endCue(30940, 0)]) assert.ok(clips.has(clip), clip);
+  assert.ok(!clips.has(kmCue(43, 0)[0]) && !clips.has(endCue(31000, 0)[1])); // beyond these, the phone's voice reads it
 });

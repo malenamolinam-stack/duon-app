@@ -2,7 +2,7 @@
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 import { File, Paths } from 'expo-file-system';
-import { kmPhrase, line, parseWalk, walkStats } from './walk.js';
+import { CUES, endCue, kmCue, line, parseWalk, walkStats } from './walk.js';
 import { say } from './voice';
 
 const TASK = 'duon-paseo';
@@ -24,7 +24,7 @@ function announceKm() {
   if (!walk || walk.paused || walk.endedAt) return;
   const { meters, activeMs } = walkStats(walk);
   const km = Math.floor(meters / 1000);
-  if (lastKm !== null && km > lastKm) say(kmPhrase(km, activeMs));
+  if (lastKm !== null && km > lastKm) say(kmCue(km, activeMs));
   lastKm = km; // after a reload, start counting from here instead of repeating old kilometers
 }
 
@@ -61,23 +61,23 @@ export async function start() {
   LOG.write(line({ start: Date.now() }));
   lastKm = 0;
   await startUpdates();
-  say('Empezamos. Buen paseo.');
+  say([CUES.start]);
 }
 export async function pause() {
   await stopUpdates(); // no GPS while paused: saves battery
   LOG.writeSync(line({ pause: Date.now() }), { append: true });
-  say('Pausa.');
+  say([CUES.pause]);
 }
 export async function resume() {
   LOG.writeSync(line({ resume: Date.now() }), { append: true });
   await startUpdates();
-  say('Seguimos.');
+  say([CUES.resume]);
 }
 export async function finish() {
   await stopUpdates();
   LOG.writeSync(line({ end: Date.now() }), { append: true });
   const walk = readWalk();
   const { meters, activeMs } = walkStats(walk, walk.endedAt);
-  say(`Paseo terminado. ${(meters / 1000).toFixed(1).replace('.', ' punto ')} kilómetros en ${Math.round(activeMs / 60000)} minutos.`);
+  say(endCue(meters, activeMs));
   return walk;
 }
