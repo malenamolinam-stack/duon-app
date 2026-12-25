@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { line, parseWalk, walkStats, toSession, formatDuration, formatPace, formatDistance, formatSpeed, unitCue, endCue, cue, allClips } from './walk.js';
+import { line, parseWalk, walkStats, speedNow, toSession, formatDuration, formatPace, formatDistance, formatSpeed, unitCue, endCue, cue, phaseCue, allClips } from './walk.js';
 
 // ~111 m per 0.001° of latitude.
 const p = (lat, t) => ({ lat, lon: -89.6, t });
@@ -37,6 +37,26 @@ test('pace and speed', () => {
   assert.ok(Math.abs(s.paceMinPerKm - 10) < 0.1, String(s.paceMinPerKm)); // ~1 km in 10 min
   assert.ok(Math.abs(s.speedKmh - 6) < 0.1, String(s.speedKmh));
   assert.equal(walkStats(parseWalk(log({ start: 0 }, { end: 1000 }))).paceMinPerKm, null);
+});
+
+test('a stop does not count as moving, and the speed now drops to 0', () => {
+  // 1 km in 10 min, then 3 min standing still with the GPS wandering ~1 m.
+  const events = [{ start: 0 }];
+  for (let s = 0; s <= 600; s += 5) events.push(p(21.0 + (0.009 * s) / 600, s * 1000));
+  for (let s = 605; s <= 780; s += 5) events.push(p(21.009 + (s % 2 ? 0.00001 : -0.00001), s * 1000));
+  const walk = parseWalk(log(...events));
+  const st = walkStats(walk, 780000);
+  assert.equal(st.activeMs, 780000);
+  assert.ok(Math.abs(st.movingMs - 600000) < 10000, String(st.movingMs));
+  assert.ok(Math.abs(st.speedKmh - 6) < 0.5, String(st.speedKmh)); // the average leaves out the stop
+  assert.equal(speedNow(walk, 780000), 0);
+  assert.ok(Math.abs(speedNow(walk, 600000) - 6) < 0.5, String(speedNow(walk, 600000)));
+});
+
+test('the chosen plan is kept, free walk by default', () => {
+  assert.equal(parseWalk(log({ start: 0, plan: 'jog_run' })).plan, 'jog_run');
+  assert.equal(parseWalk(log({ start: 0 })).plan, 'walk');
+  assert.equal(toSession(parseWalk(log({ start: 0, plan: 'jog' }, { end: 1000 }))).plan, 'jog');
 });
 
 test('toSession has what Firestore stores', () => {
@@ -80,6 +100,19 @@ test('spoken cues are made of recorded clips', () => {
     }
     assert.ok(!clips.has(unitCue(max + 1, 0, lang, unit)[0])); // beyond these, the phone's voice reads it
   }
+});
+
+test('interval cues are recorded clips too', () => {
+  const clips = new Set(allClips().map((c) => c.text));
+  assert.deepEqual(phaseCue('es', 'jog', 1), ['Trota un minuto.']);
+  assert.deepEqual(phaseCue('en', 'walk', 4), ['Walk 4 minutes.']);
+  for (const lang of ['es', 'en']) {
+    for (const [kind, min] of [['walk', 4], ['jog', 1], ['walk', 3], ['jog', 2], ['jog', 3], ['run', 1]]) {
+      for (const clip of phaseCue(lang, kind, min)) assert.ok(clips.has(clip), clip);
+    }
+    assert.ok(clips.has(cue(lang, 'done')[0]));
+  }
+  assert.equal(allClips().length, 1766 + 14); // the 1,766 recorded on 24 Dec keep their numbers
 });
 
 test('the Spanish kilometer clips recorded first keep their place', () => {

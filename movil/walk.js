@@ -1,12 +1,14 @@
 // A walk as it is written on the phone while it runs: one JSON line per event.
-// {"start":t} Empezar · {"pause":t} Pausar · {"resume":t} Seguir · {"end":t} Terminar · {"lat","lon","t","acc"} each GPS point (acc: accuracy radius in meters, when the phone gives it).
+// {"start":t,"plan":id} Empezar (plan: intervals.js) · {"pause":t} Pausar · {"resume":t} Seguir · {"end":t} Terminar · {"lat","lon","t","acc"} each GPS point (acc: accuracy radius in meters, when the phone gives it).
 import { metersBetween } from './track.js';
+import { phaseCues } from './intervals.js';
 
 export const line = (event) => JSON.stringify(event) + '\n';
 
 // Splits the log into the stretches when the walk was running; points that arrive during a pause are dropped.
 export function parseWalk(text) {
   let startedAt = null;
+  let plan = 'walk';
   let endedAt = null;
   let paused = false;
   const segments = [];
@@ -20,6 +22,7 @@ export function parseWalk(text) {
     }
     if ('start' in e) {
       startedAt = e.start;
+      plan = e.plan ?? 'walk';
       segments.push({ from: e.start, to: null, points: [] });
     } else if ('pause' in e && !paused && segments.length) {
       paused = true;
@@ -38,24 +41,49 @@ export function parseWalk(text) {
       if (e.t >= seg.from) seg.points.push(e.acc != null ? { lat: e.lat, lon: e.lon, t: e.t, acc: e.acc } : { lat: e.lat, lon: e.lon, t: e.t });
     }
   }
-  return { startedAt, endedAt, paused, segments };
+  return { startedAt, endedAt, paused, plan, segments };
 }
 
-// Distance, active time, pace and speed. `now` stands in for the end of a stretch that is still running.
+const STEP_M = 10; // GPS wanders a few meters while standing still: only a 10 m move counts as moving
+const MIN_MPS = 0.3; // ~1 km/h: a 10 m step slower than this was mostly a stop (traffic light, sniffing)
+const NOW_MS = 20000; // the speed shown during the walk uses the last 20 s
+
+// Distance, active time, moving time, and pace and speed over the moving time. `now` stands in for the end of a stretch that is still running.
 export function walkStats(walk, now = Date.now()) {
   let meters = 0;
   let activeMs = 0;
+  let movingMs = 0;
   for (const seg of walk.segments) {
     activeMs += (seg.to ?? now) - seg.from;
-    for (let i = 1; i < seg.points.length; i++) meters += metersBetween(seg.points[i - 1], seg.points[i]);
+    let anchor = seg.points[0];
+    for (let i = 1; i < seg.points.length; i++) {
+      const pt = seg.points[i];
+      meters += metersBetween(seg.points[i - 1], pt);
+      const step = metersBetween(anchor, pt);
+      if (step < STEP_M) continue;
+      const ms = pt.t - anchor.t;
+      if (step / (ms / 1000) >= MIN_MPS) movingMs += ms;
+      anchor = pt;
+    }
   }
   const km = meters / 1000;
   return {
     meters,
     activeMs,
-    paceMinPerKm: km >= 0.05 ? activeMs / 60000 / km : null, // too little distance gives a meaningless pace
-    speedKmh: activeMs > 0 ? km / (activeMs / 3600000) : 0,
+    movingMs,
+    paceMinPerKm: km >= 0.05 && movingMs > 0 ? movingMs / 60000 / km : null, // too little distance gives a meaningless pace
+    speedKmh: movingMs > 0 ? km / (movingMs / 3600000) : 0,
   };
+}
+
+// Speed right now in km/h, from the last 20 s; 0 when they have moved less than 10 m (stopped).
+export function speedNow(walk, now = Date.now()) {
+  const seg = walk.segments[walk.segments.length - 1];
+  const pts = (seg?.points ?? []).filter((pt) => pt.t >= now - NOW_MS && pt.t <= now);
+  if (pts.length < 2 || metersBetween(pts[0], pts[pts.length - 1]) < STEP_M) return 0;
+  let m = 0;
+  for (let i = 1; i < pts.length; i++) m += metersBetween(pts[i - 1], pts[i]);
+  return m / 1000 / ((pts[pts.length - 1].t - pts[0].t) / 3600000);
 }
 
 // What is saved in Firestore for a finished walk.
@@ -63,9 +91,11 @@ export function toSession(walk) {
   const stats = walkStats(walk, walk.endedAt);
   return {
     type: 'walk',
+    plan: walk.plan,
     started_at: new Date(walk.startedAt),
     ended_at: new Date(walk.endedAt),
     active_ms: stats.activeMs,
+    moving_ms: stats.movingMs,
     meters: Math.round(stats.meters),
     // shortcut: every point in one document (1 MB holds ~10 h at one point every 5 s); move to a sub-collection if walks get that long.
     segments: walk.segments.map((s) => ({ points: s.points })),
@@ -96,12 +126,14 @@ const WORDS = {
     one: { km: 'Un kilómetro,', mi: 'Una milla,' }, many: { km: 'kilómetros,', mi: 'millas,' },
     dist: { km: 'kilómetros en', mi: 'millas en' }, point: 'punto',
     min0: 'menos de un minuto.', min1: 'un minuto.', mins: 'minutos.',
+    walk: 'Camina', jog: 'Trota', run: 'Corre', done: 'Rutina terminada. Sigue a tu ritmo.',
   },
   en: {
     start: "Let's go. Enjoy your walk.", pause: 'Paused.', resume: 'Resuming.', end: 'Walk finished.',
     one: { km: '1 kilometer,', mi: '1 mile,' }, many: { km: 'kilometers,', mi: 'miles,' },
     dist: { km: 'kilometers in', mi: 'miles in' }, point: 'point',
     min0: 'less than a minute.', min1: '1 minute.', mins: 'minutes.',
+    walk: 'Walk', jog: 'Jog', run: 'Run', done: 'Routine finished. Keep going at your own pace.',
   },
 };
 const MAX = { km: 42, mi: 26 }; // whole units announced
@@ -123,10 +155,18 @@ export function allClips() {
       ...range(0, MAX_MIN).map((m) => minClip(w, m)), ...range(0, MAX_TENTHS[unit]).map((t) => distClip(w, t, unit))];
     for (const text of texts) if (!seen.has(text)) seen.add(text) && out.push({ lang, text });
   }
+  // Added later for interval routines: appended so the clips above keep their numbers.
+  for (const lang of ['es', 'en']) {
+    for (const [kind, min] of phaseCues()) out.push({ lang, text: phaseCue(lang, kind, min)[0] });
+    out.push({ lang, text: WORDS[lang].done });
+  }
   return out;
 }
 
 export const cue = (lang, name) => [WORDS[lang][name]];
+
+// One clip per phrase so it sounds natural, e.g. "Trota un minuto." (kind: walk, jog or run).
+export const phaseCue = (lang, kind, minutes) => [`${WORDS[lang][kind]} ${minClip(WORDS[lang], minutes)}`];
 
 // At each whole kilometer or mile, e.g. "2 kilómetros, 24 minutos."
 export function unitCue(n, activeMs, lang = 'es', unit = 'km') {
