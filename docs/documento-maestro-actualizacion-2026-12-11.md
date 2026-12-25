@@ -1,6 +1,6 @@
-# Documento maestro: actualización de Google Cloud y Supabase (11 dic 2026)
+# Documento maestro: actualización de Google Cloud, Supabase y app móvil (11 y 25 dic 2026)
 
-Corrige las secciones 7.2, 7.3, 8.1, 8.4 y 10 del documento maestro (corte 10 dic 2026,
+Corrige las secciones 7.2, 7.3, 8.1, 8.4, 10 y 17 del documento maestro (corte 10 dic 2026,
 `docs/documento-maestro-2026-12-10.pdf`). Lo que no aparece aquí sigue igual que en el documento.
 
 ## Decisión (Malena, 11 dic 2026)
@@ -44,3 +44,29 @@ de facturación conectada. Una alerta de presupuesto **solo avisa por correo, no
   sin créditos. Con el uso de hoy, Firebase Hosting, Auth y Firestore caben en la capa gratis.
 - El documento pedía no tener dos bases ni dos logins. Hoy hay dos bases a propósito: Firestore
   para la app y Supabase como respaldo y para la encuesta. Hay un solo login (Firebase Auth).
+
+## App móvil: Expo en vez de Flutter (actualizado 25 dic 2026)
+
+Corrige las secciones 10 y 17. El documento decía que la app se haría con Flutter y que el
+inicio de sesión sería con Supabase Auth.
+
+| Componente | Documento (10 dic) | Hoy |
+|---|---|---|
+| Aplicación móvil | Flutter | **Expo (React Native)**, carpeta `movil/`, identificador `mx.com.duon.app` |
+| Autenticación | Supabase Auth | **Firebase Auth**, enlace al correo (el mismo de la web) |
+| Base de datos | Supabase | **Firestore**; Supabase de respaldo |
+| GPS | Por decidir | `expo-location` |
+| Voz | Servicios nativos o API | `expo-speech` (voz del teléfono) |
+
+- **Por qué Expo:** el 10 dic se decidió probar el GPS primero con Expo y pasar a Flutter solo si
+  fallaba. La prueba pasó con la pantalla bloqueada en iPhone (18 dic: 4.1 km, ningún hueco de más
+  de 1 min) y en Android (22 dic: 4.8 km, 44 min, ningún hueco de más de 1 min). Flutter ya no hace falta.
+- **Ya en `main`:** entrar, perfil, evaluación inicial y paseo con GPS (PR 25), avisos por voz y
+  campanita (PR 27), prueba de GPS (PR 22).
+- **Las versiones de prueba** de iPhone y Android se arman en la nube de Expo, sin depender de la iMac.
+
+## Fecha del MVP (decidido 22 dic 2026)
+
+Corrige la sección 17. El calendario de 12 semanas pasa a ser una meta fija: **el MVP sale completo,
+con las 20 funciones obligatorias de la sección 4, antes del 10 de marzo de 2027**, un día antes de
+que venza el crédito de Google Cloud (cerca del 11 mar 2027).
