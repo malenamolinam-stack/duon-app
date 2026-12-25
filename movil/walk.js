@@ -72,7 +72,9 @@ export function toSession(walk) {
   };
 }
 
-export const formatKm = (m) => (m / 1000).toFixed(2) + ' km';
+export const UNIT_METERS = { km: 1000, mi: 1609.344 };
+
+export const formatDistance = (m, unit = 'km') => (m / UNIT_METERS[unit]).toFixed(2) + ' ' + unit;
 export function formatDuration(ms) {
   const s = Math.max(0, Math.floor(ms / 1000));
   const h = Math.floor(s / 3600);
@@ -80,33 +82,60 @@ export function formatDuration(ms) {
   const ss = String(s % 60).padStart(2, '0');
   return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 }
-export function formatPace(minPerKm) {
+export function formatPace(minPerKm, unit = 'km') {
   if (minPerKm == null || !Number.isFinite(minPerKm)) return '—';
-  const total = Math.round(minPerKm * 60);
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')} min/km`;
+  const total = Math.round((minPerKm * UNIT_METERS[unit]) / 1000 * 60);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')} min/${unit}`;
 }
+export const formatSpeed = (kmh, unit = 'km') => `${((kmh * 1000) / UNIT_METERS[unit]).toFixed(1)} ${unit === 'mi' ? 'mph' : 'km/h'}`;
 
 // Spoken cues are lists of clips recorded once with a natural voice (assets/voz); allClips() is what gets recorded.
-export const CUES = { start: 'Empezamos. Buen paseo.', pause: 'Pausa.', resume: 'Seguimos.', end: 'Paseo terminado.' };
-const MAX_KM = 42;
+const WORDS = {
+  es: {
+    start: 'Empezamos. Buen paseo.', pause: 'Pausa.', resume: 'Seguimos.', end: 'Paseo terminado.',
+    one: { km: 'Un kilómetro,', mi: 'Una milla,' }, many: { km: 'kilómetros,', mi: 'millas,' },
+    dist: { km: 'kilómetros en', mi: 'millas en' }, point: 'punto',
+    min0: 'menos de un minuto.', min1: 'un minuto.', mins: 'minutos.',
+  },
+  en: {
+    start: "Let's go. Enjoy your walk.", pause: 'Paused.', resume: 'Resuming.', end: 'Walk finished.',
+    one: { km: '1 kilometer,', mi: '1 mile,' }, many: { km: 'kilometers,', mi: 'miles,' },
+    dist: { km: 'kilometers in', mi: 'miles in' }, point: 'point',
+    min0: 'less than a minute.', min1: '1 minute.', mins: 'minutes.',
+  },
+};
+const MAX = { km: 42, mi: 26 }; // whole units announced
+const MAX_TENTHS = { km: 309, mi: 199 }; // 30.9 km or 19.9 mi on the summary
 const MAX_MIN = 300;
-const MAX_TENTHS = 309; // 30.9 km on the summary
 
-const kmClip = (km) => (km === 1 ? 'Un kilómetro,' : `${km} kilómetros,`);
-const minClip = (min) => (min === 0 ? 'menos de un minuto.' : min === 1 ? 'un minuto.' : `${min} minutos.`);
-const distClip = (tenths) => `${Math.floor(tenths / 10)} punto ${tenths % 10} kilómetros en`;
+const unitClip = (w, n, unit) => (n === 1 ? w.one[unit] : `${n} ${w.many[unit]}`);
+const minClip = (w, min) => (min === 0 ? w.min0 : min === 1 ? w.min1 : `${min} ${w.mins}`);
+const distClip = (w, tenths, unit) => `${Math.floor(tenths / 10)} ${w.point} ${tenths % 10} ${w.dist[unit]}`;
+const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
+// Every clip as { lang, text }, Spanish kilometers first so the clips already recorded keep their numbers.
 export function allClips() {
-  const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
-  return [...Object.values(CUES), ...range(1, MAX_KM).map(kmClip), ...range(0, MAX_MIN).map(minClip), ...range(0, MAX_TENTHS).map(distClip)];
+  const seen = new Set();
+  const out = [];
+  for (const [lang, unit] of [['es', 'km'], ['es', 'mi'], ['en', 'km'], ['en', 'mi']]) {
+    const w = WORDS[lang];
+    const texts = [w.start, w.pause, w.resume, w.end, ...range(1, MAX[unit]).map((n) => unitClip(w, n, unit)),
+      ...range(0, MAX_MIN).map((m) => minClip(w, m)), ...range(0, MAX_TENTHS[unit]).map((t) => distClip(w, t, unit))];
+    for (const text of texts) if (!seen.has(text)) seen.add(text) && out.push({ lang, text });
+  }
+  return out;
 }
 
-// At each whole kilometer, e.g. "2 kilómetros, 24 minutos."
-export function kmCue(km, activeMs) {
-  return [kmClip(km), minClip(Math.round(activeMs / 60000))];
+export const cue = (lang, name) => [WORDS[lang][name]];
+
+// At each whole kilometer or mile, e.g. "2 kilómetros, 24 minutos."
+export function unitCue(n, activeMs, lang = 'es', unit = 'km') {
+  const w = WORDS[lang];
+  return [unitClip(w, n, unit), minClip(w, Math.round(activeMs / 60000))];
 }
 
 // At the end, e.g. "Paseo terminado. 2 punto 3 kilómetros en 28 minutos."
-export function endCue(meters, activeMs) {
-  return [CUES.end, distClip(Math.round(meters / 100)), minClip(Math.round(activeMs / 60000))];
+export function endCue(meters, activeMs, lang = 'es', unit = 'km') {
+  const w = WORDS[lang];
+  return [w.end, distClip(w, Math.round((meters / UNIT_METERS[unit]) * 10), unit), minClip(w, Math.round(activeMs / 60000))];
 }

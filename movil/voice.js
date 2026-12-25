@@ -4,6 +4,7 @@ import * as Speech from 'expo-speech';
 import { createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import { File, Paths } from 'expo-file-system';
 import CLIPS from './assets/voz';
+import { prefs } from './prefs';
 
 export const BELL = 'campana';
 const SOUNDS = { ...CLIPS, [BELL]: require('./assets/campana.wav') };
@@ -38,7 +39,7 @@ async function speak(parts) {
     return;
   }
   if (parts[0] === BELL) await play(SOUNDS[BELL]);
-  Speech.speak(words.join(' '), { language: 'es-MX' });
+  Speech.speak(words.join(' '), { language: prefs().lang === 'en' ? 'en-US' : 'es-MX' });
 }
 
 // Cues wait for the one before, so they never talk over each other.

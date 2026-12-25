@@ -6,7 +6,8 @@ import * as SecureStore from 'expo-secure-store';
 import { createAuthService } from '../src/storage/auth-service.js';
 import { createProfileService } from '../src/storage/profile-service.js';
 import { firebase } from './firebase';
-import { Button, color, s } from './ui';
+import { Button, Choices, color, s } from './ui';
+import { prefs, setPrefs, t } from './prefs';
 import SignIn from './screens/SignIn';
 import Profile from './screens/Profile';
 import Evaluation from './screens/Evaluation';
@@ -54,6 +55,7 @@ export default function App() {
   const [screen, setScreen] = useState('home');
   const [loadError, setLoadError] = useState(false);
   const [shown, setShown] = useState(null); // { session, note } on the summary screen
+  const [settings, setSettings] = useState(prefs); // language and unit; changing them redraws the app
   const loadSessions = useCallback(() => firebase.listSessions(user.uid), [user]);
 
   // Back home with a walk that could not be saved before (no signal): try again.
@@ -88,8 +90,8 @@ export default function App() {
   if (loadError) {
     return (
       <View style={s.screen}>
-        <Text style={s.message}>No pudimos cargar tus datos. Revisa tu conexión.</Text>
-        <Button label="Salir" secondary onPress={() => auth.signOut()} />
+        <Text style={s.message}>{t('loadFailed')}</Text>
+        <Button label={t('signOut')} secondary onPress={() => auth.signOut()} />
       </View>
     );
   }
@@ -132,7 +134,7 @@ export default function App() {
           const saved = await savePendingWalk(user.uid);
           setShown({
             session: saved ?? toSession(walk),
-            note: saved ? 'Paseo guardado.' : 'Guardamos el paseo en tu teléfono. Se subirá cuando tengas internet.',
+            note: saved ? t('walkSaved') : t('walkKept'),
           });
           setScreen('summary');
         }}
@@ -158,14 +160,16 @@ export default function App() {
     <ScrollView contentContainerStyle={s.screen}>
       <StatusBar style="dark" />
       <Text style={s.logo}>DU·ON</Text>
-      <Text style={s.h1}>Hola, {person.name}</Text>
-      <Text style={s.muted}>¿Listos para salir, tú y {dog.name}?</Text>
-      <Button label="Salir a pasear" onPress={() => setScreen('walk')} />
-      <Button label="Tus paseos" secondary onPress={() => setScreen('history')} />
-      <Text style={[s.muted, { marginTop: 24 }]}>Entraste como {user.email}</Text>
-      <Button label="Editar perfil" secondary onPress={() => setScreen('profile')} />
-      <Button label="Editar evaluación" secondary onPress={() => setScreen('evaluation')} />
-      <Button label="Salir" secondary onPress={() => auth.signOut()} />
+      <Text style={s.h1}>{t('hello', { name: person.name })}</Text>
+      <Text style={s.muted}>{t('ready', { dog: dog.name })}</Text>
+      <Button label={t('goWalk')} onPress={() => setScreen('walk')} />
+      <Button label={t('yourWalks')} secondary onPress={() => setScreen('history')} />
+      <Choices label={t('language')} options={[['es', 'Español'], ['en', 'English']]} value={settings.lang} onChange={(lang) => setSettings(setPrefs({ lang }))} />
+      <Choices label={t('unit')} options={[['km', t('unit_km')], ['mi', t('unit_mi')]]} value={settings.unit} onChange={(unit) => setSettings(setPrefs({ unit }))} />
+      <Text style={[s.muted, { marginTop: 24 }]}>{t('signedIn')} {user.email}</Text>
+      <Button label={t('editProfile')} secondary onPress={() => setScreen('profile')} />
+      <Button label={t('editEvaluation')} secondary onPress={() => setScreen('evaluation')} />
+      <Button label={t('signOut')} secondary onPress={() => auth.signOut()} />
     </ScrollView>
   );
 }

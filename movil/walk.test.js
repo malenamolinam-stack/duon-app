@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { line, parseWalk, walkStats, toSession, formatDuration, formatPace, kmCue, endCue, allClips } from './walk.js';
+import { line, parseWalk, walkStats, toSession, formatDuration, formatPace, formatDistance, formatSpeed, unitCue, endCue, cue, allClips } from './walk.js';
 
 // ~111 m per 0.001° of latitude.
 const p = (lat, t) => ({ lat, lon: -89.6, t });
@@ -52,6 +52,11 @@ test('formats', () => {
   assert.equal(formatDuration(3725000), '1:02:05');
   assert.equal(formatPace(9.5), '9:30 min/km');
   assert.equal(formatPace(null), '—');
+  assert.equal(formatDistance(1609.344, 'mi'), '1.00 mi');
+  assert.equal(formatDistance(2345), '2.35 km');
+  assert.equal(formatPace(10, 'mi'), '16:06 min/mi');
+  assert.equal(formatSpeed(6, 'mi'), '3.7 mph');
+  assert.equal(formatSpeed(6), '6.0 km/h');
 });
 
 test('accuracy is kept when the phone gives it, and left out when not', () => {
@@ -61,11 +66,26 @@ test('accuracy is kept when the phone gives it, and left out when not', () => {
 });
 
 test('spoken cues are made of recorded clips', () => {
-  assert.deepEqual(kmCue(1, 60000), ['Un kilómetro,', 'un minuto.']);
-  assert.deepEqual(kmCue(3, 33.6 * 60000), ['3 kilómetros,', '34 minutos.']);
+  assert.deepEqual(unitCue(1, 60000), ['Un kilómetro,', 'un minuto.']);
+  assert.deepEqual(unitCue(3, 33.6 * 60000), ['3 kilómetros,', '34 minutos.']);
   assert.deepEqual(endCue(2340, 28 * 60000), ['Paseo terminado.', '2 punto 3 kilómetros en', '28 minutos.']);
   assert.deepEqual(endCue(40, 20000), ['Paseo terminado.', '0 punto 0 kilómetros en', 'menos de un minuto.']);
-  const clips = new Set(allClips());
-  for (const clip of [...kmCue(42, 300 * 60000), ...endCue(30940, 0)]) assert.ok(clips.has(clip), clip);
-  assert.ok(!clips.has(kmCue(43, 0)[0]) && !clips.has(endCue(31000, 0)[1])); // beyond these, the phone's voice reads it
+  assert.deepEqual(unitCue(1, 60000, 'es', 'mi'), ['Una milla,', 'un minuto.']);
+  assert.deepEqual(unitCue(2, 20 * 60000, 'en', 'mi'), ['2 miles,', '20 minutes.']);
+  assert.deepEqual(endCue(3701, 28 * 60000, 'en', 'mi'), ['Walk finished.', '2 point 3 miles in', '28 minutes.']);
+  const clips = new Set(allClips().map((c) => c.text));
+  for (const [lang, unit, max, last] of [['es', 'km', 42, 30940], ['es', 'mi', 26, 32100], ['en', 'km', 42, 30940], ['en', 'mi', 26, 32100]]) {
+    for (const clip of [...cue(lang, 'start'), ...cue(lang, 'pause'), ...cue(lang, 'resume'), ...unitCue(max, 300 * 60000, lang, unit), ...endCue(last, 0, lang, unit)]) {
+      assert.ok(clips.has(clip), clip);
+    }
+    assert.ok(!clips.has(unitCue(max + 1, 0, lang, unit)[0])); // beyond these, the phone's voice reads it
+  }
+});
+
+test('the Spanish kilometer clips recorded first keep their place', () => {
+  const clips = allClips();
+  assert.equal(clips[0].text, 'Empezamos. Buen paseo.');
+  assert.equal(clips[656].text, '30 punto 9 kilómetros en');
+  assert.ok(clips.slice(0, 657).every((c) => c.lang === 'es'));
+  assert.equal(new Set(clips.map((c) => c.text)).size, clips.length);
 });
